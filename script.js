@@ -149,8 +149,8 @@ function updateDownloadLink() {
 
     // オフスクリーンキャンバスを作成
     let offscreenCanvas = document.createElement("canvas");
-    offscreenCanvas.width = 10000;  // このサイズを適切な値に変更してください
-    offscreenCanvas.height = 10000;
+    offscreenCanvas.width = 5000;  // このサイズを適切な値に変更してください
+    offscreenCanvas.height = 5000;
     let offscreenCtx = offscreenCanvas.getContext("2d");
 
     // 現在のcanvasの内容をオフスクリーンcanvasに拡大描画

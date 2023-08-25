@@ -13,13 +13,17 @@ const PointCountInput = document.getElementById('PointCountValue');
 
 const A = canvas.width / 2 * 0.8;  // Adjusting amplitude based on the canvas size
 const B = canvas.height / 2 * 0.8;
-const offsetX = canvas.width / 2;
-const offsetY = canvas.height / 2;
+let offsetX = 0;
+let offsetY = 0;
+let isDragging = false;
+let lastPosition = null;
 
 const innerColorInput = document.getElementById('innerColor');
 const outerColorInput = document.getElementById('outerColor');
 const lineColorInput = document.getElementById('lineColor');
 const lineWidthInput = document.getElementById('lineWidth');
+
+let scale = 1;  // キャンバスの拡大・縮小のスケール。1はデフォルト（拡大・縮小なし）。
 
 // 線のxy座標を計算する関数
 function calculateLissajousTrochoid(Rout, Rin, dbyr, N, a, B, M = 100, PointCount = 10000) {
@@ -76,6 +80,9 @@ console.log(result);
 function drawLissajousTrochoid(Rout, Rin, dbyr, N, a, B, M = 100, PointCount = 10000){
     // 現在のキャンバスの状態を保存
     ctx.save();
+
+    // キャンバスの拡大・縮小を適用
+    ctx.scale(scale, scale);
 
     const innerColor = innerColorInput.value;
     const outerColor = outerColorInput.value;
@@ -146,18 +153,23 @@ function drawLissajousTrochoid(Rout, Rin, dbyr, N, a, B, M = 100, PointCount = 1
 
 function updateDownloadLink() {
     const downloadLink = document.getElementById('downloadLink');
+    const scaleFactor = 10; // オリジナルのキャンバスのサイズに対するスケールファクター
 
     // オフスクリーンキャンバスを作成
     let offscreenCanvas = document.createElement("canvas");
-    offscreenCanvas.width = 5000;  // このサイズを適切な値に変更してください
-    offscreenCanvas.height = 5000;
+    offscreenCanvas.width = canvas.width * scaleFactor;
+    offscreenCanvas.height = canvas.height * scaleFactor;
     let offscreenCtx = offscreenCanvas.getContext("2d");
+
+    // アンチエイリアシングを有効にする
+    offscreenCtx.imageSmoothingEnabled = true;
+    offscreenCtx.imageSmoothingQuality = 'high';  // 'high', 'medium', or 'low'
 
     // 現在のcanvasの内容をオフスクリーンcanvasに拡大描画
     offscreenCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, offscreenCanvas.width, offscreenCanvas.height);
 
-    // オフスクリーンcanvasの内容をJPEG形式で取得
-    const dataURL = offscreenCanvas.toDataURL('image/jpeg');
+    // オフスクリーンcanvasの内容を高品質のJPEG形式で取得
+    const dataURL = offscreenCanvas.toDataURL('image/jpeg', 1.0);
     downloadLink.href = dataURL;
     downloadLink.download = "lissajous.jpg";
 }
@@ -165,6 +177,12 @@ function updateDownloadLink() {
 document.getElementById('downloadLink').addEventListener('click', updateDownloadLink); // ダウンロードリンクのクリック時に高解像度画像生成処理を実行する
 
 function updateAndDraw() {
+
+    ctx.save();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+
     const R = parseFloat(RInput.value);
     const r = parseFloat(rInput.value);
     const D = parseFloat(DInput.value);
@@ -174,6 +192,8 @@ function updateAndDraw() {
     const M = parseInt(MInput.value, 10);
     const PointCount = parseInt(PointCountInput.value, 10);
     drawLissajousTrochoid(R, r, D, N, a, b, M, PointCount);
+
+    ctx.restore();
 }
 
 // 初期描画
@@ -290,4 +310,67 @@ function resizeCanvas() {
     
     updateAndDraw(); // キャンバスのサイズを変更した後に再描画
 }
+
+canvas.addEventListener('wheel', function(event) {
+    event.preventDefault();
+    const scaleFactor = 1.1;
+    const mouseX = event.clientX - canvas.getBoundingClientRect().left;
+    const mouseY = event.clientY - canvas.getBoundingClientRect().top;
+
+    const prevScale = scale;
+
+    if (event.deltaY > 0 && scale > 1) {
+        scale /= scaleFactor;
+    } else if (event.deltaY < 0) {
+        scale *= scaleFactor;
+    }
+
+    // マウスの位置を中心に拡大・縮小
+    offsetX += mouseX - mouseX * (scale / prevScale);
+    offsetY += mouseY - mouseY * (scale / prevScale);
+
+    // ズームが1以下の場合は、デフォルトのオフセットにリセット
+    if (scale <= 1) {
+        scale = 1;
+        offsetX = 0;
+        offsetY = 0;
+    }
+
+    updateAndDraw();
+});
+
+
+canvas.addEventListener('mousedown', function(event) {
+    isDragging = true;
+    lastPosition = { x: event.clientX, y: event.clientY };
+});
+
+canvas.addEventListener('mouseup', function(event) {
+    isDragging = false;
+    lastPosition = null;
+});
+
+canvas.addEventListener('mousemove', function(event) {
+    if (isDragging) {
+        const dx = event.clientX - lastPosition.x;
+        const dy = event.clientY - lastPosition.y;
+
+        // 新しいオフセットを計算
+        const newOffsetX = offsetX + dx;
+        const newOffsetY = offsetY + dy;
+
+        // オフセットの制約を設定
+        offsetX = Math.min(Math.max(newOffsetX, canvas.width * (1 - scale)), 0);
+        offsetY = Math.min(Math.max(newOffsetY, canvas.height * (1 - scale)), 0);
+
+        lastPosition = { x: event.clientX, y: event.clientY };
+
+        updateAndDraw();
+    }
+});
+
+canvas.addEventListener('mouseout', function(event) {
+    isDragging = false;
+    lastPosition = null;
+});
 

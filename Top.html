@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>リサージュxトロコイド曲線の描画</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="center-wrapper"> <!-- 追加するラッパー -->
+        <div class="title-canvas">
+            <h class="title">リサージュ x トロコイド曲線</h>
+            <canvas id="lissajousCanvas"></canvas>
+        </div>
+        <div class = "control-container">
+            <div class="control-group control-group1">
+                <div class="range-control">
+                    <label for="RValue">R: <span id="RValueDisplay">9</span></label>
+                    <input type="range" id="RValue" value="9" min="1" max="250" step="1" oninput="updateValueDisplay('RValue', this.value); updateAndDraw();">
+                </div>
+            
+                <div class="range-control">
+                    <label for="rValue">r: <span id="rValueDisplay">4</span></label>
+                    <input type="range" id="rValue" value="4" min="1" max="250" step="1" oninput="updateValueDisplay('rValue', this.value); updateAndDraw();">
+                </div>
+            
+                <div class="range-control">
+                    <label for="DValue">D: <span id="DValueDisplay">0.71</span></label>
+                    <input type="range" id="DValue" value="0.71" min="0.01" max="20" step="0.01" oninput="updateValueDisplay('DValue', this.value); updateAndDraw();">
+                </div>
+            
+                <div class="range-control">
+                    <label for="NValue">N: <span id="NValueDisplay">21</span></label>
+                    <input type="range" id="NValue" value="21" min="1" max="100" step="1" oninput="updateValueDisplay('NValue', this.value); updateAndDraw();">
+                </div>
+            
+                <div class="range-control">
+                    <label for="aValue">a: <span id="aValueDisplay">6.911</span></label>
+                    <input type="range" id="aValue" value="6.911" min="-10" max="10" step="0.01" oninput="updateValueDisplay('aValue', this.value); updateAndDraw();">
+                </div>
+            
+                <div class="range-control">
+                    <button class="common-button" id="a-equal-b">a=b</button>
+                    <button class="common-button" id="a-equal--b">a=-b</button>
+                    <label for="bValue">b: <span id="bValueDisplay">-6.911</span></label>
+                    <input type="range" id="bValue" value="-6.911" min="-10" max="10" step="0.01" oninput="updateValueDisplay('bValue', this.value); updateAndDraw();">
+                </div>
+            
+                <div class="range-control">
+                    <label for="MValue">M: <span id="MValueDisplay">344</span></label>
+                    <input type="range" id="MValue" value="344" min="100" max="1000" step="1" oninput="updateValueDisplay('MValue', this.value); updateAndDraw();">
+                </div>
+            
+                <div class="range-control">
+                    <label for="PointCountValue">点数: <span id="PointCountValueDisplay">7500</span></label>
+                    <input type="range" id="PointCountValue" value="3000" min="1000" max="10000" step="1" oninput="updateValueDisplay('PointCountValue', this.value); updateAndDraw();">
+                </div>
+            </div>
+            
+        
+            <div class="control-group control-group2"> <!-- 色の制御を囲む -->
+                <label for="innerColor">内側色:</label>
+                <input type="color" id="innerColor" value="#FFFFFF" oninput="updateAndDraw()" >
+                <label for="outerColor">外側色:</label>
+                <input type="color" id="outerColor" value="#FFFFFF" oninput="updateAndDraw()" >
+                <label for="lineColor">線色:</label>
+                <input type="color" id="lineColor" value="#000000" oninput="updateAndDraw()" >
+                <button class="common-button" id="randomizeColors">色おまかせ</button>
+            </div>
+    
+            <div class="control-group control-lineWidth">
+                <label for="lineWidth">線太さ: <span id="lineWidthDisplay">0.1</span></label>
+                <input type="range" id="lineWidth" value="0.1" min="0.1" max="1" step="0.1" oninput="updateValueDisplay('lineWidth', this.value); updateAndDraw();">
+            </div>
+
+            <div class="control-group control-group4">
+                <!-- <button class="common-button" id="startAnimation">START</button> -->
+                <!-- <button class="common-button" id="stopAnimation">STOP</button> -->
+                <!-- 画像として保存するためのダウンロードリンク -->
+                <a id="downloadLink" download="lissajous.png">高画質ダウンロード</a>
+            </div>
+        </div>
+
+        <!-- この部分は「色の制御を囲む」divの直後に追加します。 -->
+        <!-- <div class="control-group control-group3">
+            <span>線の塗潰し:</span>
+            <label>
+                <input type="radio" name="fillOption" value="nofill" checked oninput="updateAndDraw()">なし
+            </label>
+            <label>
+                <input type="radio" name="fillOption" value="fill" oninput="updateAndDraw()">あり
+            </label>
+        </div> -->
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

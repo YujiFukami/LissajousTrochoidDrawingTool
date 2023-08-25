@@ -374,3 +374,9 @@ canvas.addEventListener('mouseout', function(event) {
     lastPosition = null;
 });
 
+// ツイート機能
+document.getElementById('tweetButton').addEventListener('click', function() {
+    const text = encodeURIComponent("リサージュ x トロコイド曲線が簡単に描けます！！");
+    const url = encodeURIComponent("https://lissajousdrawingtool.onrender.com/stringart");
+    window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
+});

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>リサージュxトロコイド曲線の描画</title>
+    <title>曼荼羅エクストリーム(仮名)</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
@@ -11,7 +11,7 @@
 
     <div class="center-wrapper"> <!-- 追加するラッパー -->
         <div class="title-canvas">
-            <h class="title">リサージュ x トロコイド曲線</h>
+            <h class="title">曼荼羅エクストリーム(仮名)</h>
             <canvas id="lissajousCanvas"></canvas>
         </div>
         <div class = "control-container">
@@ -42,8 +42,6 @@
                 </div>
             
                 <div class="range-control">
-                    <button class="common-button" id="a-equal-b">a=b</button>
-                    <button class="common-button" id="a-equal--b">a=-b</button>
                     <label for="bValue">b: <span id="bValueDisplay">-6.911</span></label>
                     <input type="range" id="bValue" value="-6.911" min="-10" max="10" step="0.01" oninput="updateValueDisplay('bValue', this.value); updateAndDraw();">
                 </div>
@@ -57,6 +55,12 @@
                     <label for="PointCountValue">点数: <span id="PointCountValueDisplay">7500</span></label>
                     <input type="range" id="PointCountValue" value="3000" min="1000" max="10000" step="1" oninput="updateValueDisplay('PointCountValue', this.value); updateAndDraw();">
                 </div>
+
+                <div class="range-control">
+                    <button class="common-button" id="a-equal-b">a=b</button>
+                    <button class="common-button" id="a-equal--b">a=-b</button>
+                </div>
+
             </div>
             
         

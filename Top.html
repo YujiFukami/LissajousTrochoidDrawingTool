@@ -11,60 +11,71 @@
 
     <div class="center-wrapper"> <!-- 追加するラッパー -->
         <div class="title-canvas">
-            <h class="title">曼荼羅エクストリーム(仮名)</h>
+            <h class="title">曼荼羅エクストリーム(仮名) ver1.03</h>
             <canvas id="lissajousCanvas"></canvas>
         </div>
         <div class = "control-container">
             <div class="control-group control-group1">
+               <!-- HTML -->
                 <div class="range-control">
-                    <label for="RValue">R: <span id="RValueDisplay">9</span></label>
-                    <input type="range" id="RValue" value="9" min="1" max="250" step="1" oninput="updateValueDisplay('RValue', this.value); updateAndDraw();">
+                    <label for="RValue">R: </label>
+                    <input type="text" id="RValueDisplay" value="9" oninput="syncValue('RValue', this.value); updateAndDraw();">
+                    <input type="range" id="RValue" value="9" min="1" max="250" step="1" oninput="syncValue('RValueDisplay', this.value); updateAndDraw();">
                 </div>
-            
+
                 <div class="range-control">
-                    <label for="rValue">r: <span id="rValueDisplay">4</span></label>
-                    <input type="range" id="rValue" value="4" min="1" max="250" step="1" oninput="updateValueDisplay('rValue', this.value); updateAndDraw();">
+                    <label for="rValue">r: </label>
+                    <input type="text" id="rValueDisplay" value="4" oninput="syncValue('rValue', this.value); updateAndDraw();">
+                    <input type="range" id="rValue" value="4" min="1" max="250" step="1" oninput="syncValue('rValueDisplay', this.value); updateAndDraw();">
                 </div>
-            
+
                 <div class="range-control">
-                    <label for="DValue">D: <span id="DValueDisplay">0.71</span></label>
-                    <input type="range" id="DValue" value="0.71" min="0.01" max="20" step="0.01" oninput="updateValueDisplay('DValue', this.value); updateAndDraw();">
+                    <label for="DValue">D: </label>
+                    <input type="text" id="DValueDisplay" value="0.71" oninput="syncValue('DValue', this.value); updateAndDraw();">
+                    <input type="range" id="DValue" value="0.71" min="0.01" max="20" step="0.01" oninput="syncValue('DValueDisplay', this.value); updateAndDraw();">
                 </div>
-            
+
                 <div class="range-control">
-                    <label for="NValue">N: <span id="NValueDisplay">21</span></label>
-                    <input type="range" id="NValue" value="21" min="1" max="100" step="1" oninput="updateValueDisplay('NValue', this.value); updateAndDraw();">
+                    <label for="NValue">N: </label>
+                    <input type="text" id="NValueDisplay" value="21" oninput="syncValue('NValue', this.value); updateAndDraw();">
+                    <input type="range" id="NValue" value="21" min="1" max="100" step="1" oninput="syncValue('NValueDisplay', this.value); updateAndDraw();">
                 </div>
-            
+
                 <div class="range-control">
-                    <label for="aValue">a: <span id="aValueDisplay">6.911</span></label>
-                    <input type="range" id="aValue" value="6.911" min="-10" max="10" step="0.01" oninput="updateValueDisplay('aValue', this.value); updateAndDraw();">
+                    <label for="aValue">a: </label>
+                    <input type="text" id="aValueDisplay" value="6.911" oninput="syncValue('aValue', this.value); updateAndDraw();">
+                    <input type="range" id="aValue" value="6.911" min="-10" max="10" step="0.001" oninput="syncValue('aValueDisplay', this.value); updateAndDraw();">
                 </div>
-            
+
                 <div class="range-control">
-                    <label for="bValue">b: <span id="bValueDisplay">-6.911</span></label>
-                    <input type="range" id="bValue" value="-6.911" min="-10" max="10" step="0.01" oninput="updateValueDisplay('bValue', this.value); updateAndDraw();">
+                    <label for="bValue">b: </label>
+                    <input type="text" id="bValueDisplay" value="-6.911" oninput="syncValue('bValue', this.value); updateAndDraw();">
+                    <input type="range" id="bValue" value="-6.911" min="-10" max="10" step="0.01" oninput="syncValue('bValueDisplay', this.value); updateAndDraw();">
                 </div>
-            
+
                 <div class="range-control">
-                    <label for="MValue">M: <span id="MValueDisplay">344</span></label>
-                    <input type="range" id="MValue" value="344" min="100" max="1000" step="1" oninput="updateValueDisplay('MValue', this.value); updateAndDraw();">
+                    <label for="MValue">M: </label>
+                    <input type="text" id="MValueDisplay" value="344" oninput="syncValue('MValue', this.value); updateAndDraw();">
+                    <input type="range" id="MValue" value="344" min="100" max="1000" step="1" oninput="syncValue('MValueDisplay', this.value); updateAndDraw();">
                 </div>
-            
+
                 <div class="range-control">
-                    <label for="PointCountValue">点数: <span id="PointCountValueDisplay">7500</span></label>
-                    <input type="range" id="PointCountValue" value="3000" min="1000" max="10000" step="1" oninput="updateValueDisplay('PointCountValue', this.value); updateAndDraw();">
+                    <label for="PointCountValue">点数: </label>
+                    <input type="text" id="PointCountValueDisplay" value="7500" oninput="syncValue('PointCountValue', this.value); updateAndDraw();">
+                    <input type="range" id="PointCountValue" value="3000" min="1000" max="10000" step="1" oninput="syncValue('PointCountValueDisplay', this.value); updateAndDraw();">
                 </div>
+
             </div>
             
-            <div class="ab-control">
+            <div class="control-ab">
+                <button class="common-button" id="randomize-parameter">数字おまかせ</button>
                 <button class="common-button" id="a-equal-b">a=b</button>
                 <button class="common-button" id="a-equal--b">a=-b</button>
                 <button class="common-button" id="save-parameter">一時保存</button>
                 <button class="common-button" id="load-parameter">呼出</button>
             </div>
         
-            <div class="control-group control-group2"> <!-- 色の制御を囲む -->
+            <div class="control-group control-color"> <!-- 色の制御を囲む -->
                 <label for="innerColor">内側色:</label>
                 <input type="color" id="innerColor" value="#FFFFFF" oninput="updateAndDraw()" >
                 <label for="outerColor">外側色:</label>

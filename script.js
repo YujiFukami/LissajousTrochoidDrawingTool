@@ -417,15 +417,65 @@ document.getElementById("load-parameter").addEventListener("click", function() {
     document.getElementById("PointCountValue").value = savedParameters.PointCount;
     
     // ラベルとスライダーを更新する関数（もしあれば）
-    updateValueDisplay('RValue', savedParameters.R);
-    updateValueDisplay('rValue', savedParameters.r);
-    updateValueDisplay('DValue', savedParameters.D);
-    updateValueDisplay('NValue', savedParameters.N);
-    updateValueDisplay('aValue', savedParameters.a);
-    updateValueDisplay('bValue', savedParameters.b);
-    updateValueDisplay('MValue', savedParameters.M);
-    updateValueDisplay('PointCountValue', savedParameters.PointCount);
+
+    syncAndTrigger('RValueDisplay', 'RValue', savedParameters.R);
+    syncAndTrigger('rValueDisplay', 'rValue', savedParameters.r);
+    syncAndTrigger('DValueDisplay', 'DValue', savedParameters.D);
+    syncAndTrigger('NValueDisplay', 'NValue', savedParameters.N);
+    syncAndTrigger('aValueDisplay', 'aValue', savedParameters.a);
+    syncAndTrigger('bValueDisplay', 'bValue', savedParameters.b);
+    syncAndTrigger('MValueDisplay', 'MValue', savedParameters.M);    
+    syncAndTrigger('PointCountValueDisplay', 'PointCountValue', savedParameters.PointCount);    
     
     // キャンバスを再描画する関数（もしあれば）
     updateAndDraw();
 });
+
+// パラメータの手動値書き換え
+function syncValue(id, value) {
+    const element = document.getElementById(id);
+    if (element) {
+        element.value = value;
+    }
+}
+
+// 数字おまかせ
+// 数字おまかせ
+document.getElementById("randomize-parameter").addEventListener("click", function() {
+    // Randomize parameters
+    var R = Math.floor(Math.random() * 100) + 1;
+    var r = Math.floor(Math.random() * 100) + 1;
+    var D = Math.random() * 20 + 0.01;
+    var N = Math.floor(Math.random() * 100) + 1;
+    var a = Math.random() * 20 - 10;
+    var x = Math.floor(Math.random() * 3) + 1;
+    var b = a / x;
+    var M = Math.floor(Math.random() * 901) + 100;
+    
+    // Update labels and sliders
+    syncAndTrigger('RValueDisplay', 'RValue', R);
+    syncAndTrigger('rValueDisplay', 'rValue', r);
+    syncAndTrigger('DValueDisplay', 'DValue', D);
+    syncAndTrigger('NValueDisplay', 'NValue', N);
+    syncAndTrigger('aValueDisplay', 'aValue', a);
+    syncAndTrigger('bValueDisplay', 'bValue', b);
+    syncAndTrigger('MValueDisplay', 'MValue', M);
+    
+    // Redraw the canvas
+    updateAndDraw();
+});
+
+// パラメータの手動値書き換え
+function syncAndTrigger(textId, sliderId, value) {
+    const textElement = document.getElementById(textId);
+    const sliderElement = document.getElementById(sliderId);
+
+    if (textElement && sliderElement) {
+        textElement.value = value;
+        sliderElement.value = value;
+        
+        // Trigger the oninput event manually
+        textElement.dispatchEvent(new Event('input'));
+        sliderElement.dispatchEvent(new Event('input'));
+    }
+}

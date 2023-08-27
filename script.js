@@ -451,6 +451,9 @@ document.getElementById("randomize-parameter").addEventListener("click", functio
     var a = Math.random() * 20 - 10;
     var x = Math.floor(Math.random() * 3) + 1;
     var b = a / x;
+    if(x==1 && Math.random()<0.5){
+        b = b + 0.001;
+    }
     var M = Math.floor(Math.random() * 901) + 100;
     
     // Update labels and sliders

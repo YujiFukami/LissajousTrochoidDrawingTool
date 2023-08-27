@@ -381,3 +381,51 @@ document.getElementById('tweetButton').addEventListener('click', function() {
     const url = encodeURIComponent("https://lissajoustrochoiddrawingtool.onrender.com/Top");
     window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
 });
+
+
+// 一時保存
+document.getElementById("save-parameter").addEventListener("click", function() {
+    const parameters = {
+        R: document.getElementById("RValue").value,
+        r: document.getElementById("rValue").value,
+        D: document.getElementById("DValue").value,
+        N: document.getElementById("NValue").value,
+        a: document.getElementById("aValue").value,
+        b: document.getElementById("bValue").value,
+        M: document.getElementById("MValue").value,
+        PointCount: document.getElementById("PointCountValue").value,
+    };
+    localStorage.setItem("savedParameters", JSON.stringify(parameters));
+});
+
+// 呼び出し
+document.getElementById("load-parameter").addEventListener("click", function() {
+    const savedParameters = JSON.parse(localStorage.getItem("savedParameters"));
+    
+    if (!savedParameters) {
+        // 何も保存されていない場合は何もしない
+        return;
+    }
+    
+    document.getElementById("RValue").value = savedParameters.R;
+    document.getElementById("rValue").value = savedParameters.r;
+    document.getElementById("DValue").value = savedParameters.D;
+    document.getElementById("NValue").value = savedParameters.N;
+    document.getElementById("aValue").value = savedParameters.a;
+    document.getElementById("bValue").value = savedParameters.b;
+    document.getElementById("MValue").value = savedParameters.M;
+    document.getElementById("PointCountValue").value = savedParameters.PointCount;
+    
+    // ラベルとスライダーを更新する関数（もしあれば）
+    updateValueDisplay('RValue', savedParameters.R);
+    updateValueDisplay('rValue', savedParameters.r);
+    updateValueDisplay('DValue', savedParameters.D);
+    updateValueDisplay('NValue', savedParameters.N);
+    updateValueDisplay('aValue', savedParameters.a);
+    updateValueDisplay('bValue', savedParameters.b);
+    updateValueDisplay('MValue', savedParameters.M);
+    updateValueDisplay('PointCountValue', savedParameters.PointCount);
+    
+    // キャンバスを再描画する関数（もしあれば）
+    updateAndDraw();
+});

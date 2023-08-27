@@ -55,14 +55,14 @@
                     <label for="PointCountValue">点数: <span id="PointCountValueDisplay">7500</span></label>
                     <input type="range" id="PointCountValue" value="3000" min="1000" max="10000" step="1" oninput="updateValueDisplay('PointCountValue', this.value); updateAndDraw();">
                 </div>
-
-                <div class="range-control">
-                    <button class="common-button" id="a-equal-b">a=b</button>
-                    <button class="common-button" id="a-equal--b">a=-b</button>
-                </div>
-
             </div>
             
+            <div class="ab-control">
+                <button class="common-button" id="a-equal-b">a=b</button>
+                <button class="common-button" id="a-equal--b">a=-b</button>
+                <button class="common-button" id="save-parameter">一時保存</button>
+                <button class="common-button" id="load-parameter">呼出</button>
+            </div>
         
             <div class="control-group control-group2"> <!-- 色の制御を囲む -->
                 <label for="innerColor">内側色:</label>

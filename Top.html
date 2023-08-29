@@ -3,15 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>曼荼羅エクストリーム(仮名) ver1.03</title>
+    <title>曼荼羅エクストリーム(仮名) ver1.04</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
-
-    <div class="center-wrapper"> <!-- 追加するラッパー -->
+    <div class="center-wrapper">
         <div class="title-canvas">
-            <h class="title">曼荼羅エクストリーム(仮名) ver1.03</h>
+            <h class="title">曼荼羅エクストリーム(仮名) ver1.04</h>
+            <div id="svgContainer"> <!-- SVGを追加するための新しいdiv -->
+            </div>
             <canvas id="lissajousCanvas"></canvas>
         </div>
         <div class = "control-container">
@@ -86,33 +87,27 @@
             </div>
     
             <div class="control-group control-lineWidth">
-                <label for="lineWidth">線太さ: <span id="lineWidthDisplay">0.1</span></label>
-                <input type="range" id="lineWidth" value="0.1" min="0.1" max="1" step="0.1" oninput="updateValueDisplay('lineWidth', this.value); updateAndDraw();">
+                <label for="lineWidth">線太さ: </label>
+                <input type="text" id="lineWidthDisplay" value="0.1" oninput="syncValue('lineWidthValue', this.value); updateAndDraw();">
+                <input type="range" id="lineWidth" value="0.05" min="0.01" max="0.2" step="0.01" oninput="syncValue('lineWidthDisplay', this.value); updateAndDraw();">
             </div>
 
             <div class="control-group control-group4">
-                <!-- <button class="common-button" id="startAnimation">START</button> -->
-                <!-- <button class="common-button" id="stopAnimation">STOP</button> -->
                 <!-- 画像として保存するためのダウンロードリンク -->
-                <a id="downloadLink" download="lissajous.png">高画質ダウンロード</a>
+                <a class = "downloadlink" id="downloadLinkSVG" download="lissajous.svg">SVG</a>
+                <a class = "downloadlink" id="downloadLinkJPG" download="lissajous.jpg">JPG</a>
+                <a class = "downloadlink" id="downloadLinkPNG" download="lissajous.png">PNG</a>
+                <!-- <a class = "downloadlink" id="downloadLinkJPG-high" download="lissajous.jpg">高画質JPG</a> -->
+                <!-- <a class = "downloadlink" id="downloadLinkPNG-high" download="lissajous.png">高画質PNG</a> -->
                 <button class="twitter-button common-button" id="tweetButton"><i class="fab fa-twitter"></i>X(Twitter)で宣伝する</button>
                 <a href="https://twitter.com/aero_iki" target="_blank" class="twitter-link-button">
                     <i class="fab fa-twitter"></i> 開発者のTwitter
                 </a>
             </div>
+            
+            <!-- <div class="control-group control-group5">
+            </div> -->
         </div>
-
-        <!-- この部分は「色の制御を囲む」divの直後に追加します。 -->
-        <!-- <div class="control-group control-group3">
-            <span>線の塗潰し:</span>
-            <label>
-                <input type="radio" name="fillOption" value="nofill" checked oninput="updateAndDraw()">なし
-            </label>
-            <label>
-                <input type="radio" name="fillOption" value="fill" oninput="updateAndDraw()">あり
-            </label>
-        </div> -->
-
     </div>
 
     <script src="script.js"></script>

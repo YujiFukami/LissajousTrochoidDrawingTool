@@ -76,7 +76,6 @@ function lcm(a, b) {
 const result = calculateLissajousTrochoid(5, 3, 2, 4, 1, 2);
 console.log(result);
 
-
 function drawLissajousTrochoid(Rout, Rin, dbyr, N, a, B, M = 100, PointCount = 10000){
     // 現在のキャンバスの状態を保存
     ctx.save();
@@ -90,7 +89,9 @@ function drawLissajousTrochoid(Rout, Rin, dbyr, N, a, B, M = 100, PointCount = 1
     const lineWidth = parseFloat(lineWidthInput.value);
 
     // グラデーションの作成
-    const gradient = ctx.createRadialGradient(offsetX, offsetY, 0, offsetX, offsetY, canvas.width / 2);
+    let offsetXcolor = canvas.width/2
+    let offsetYcolor= canvas.width/2
+    const gradient = ctx.createRadialGradient(offsetXcolor, offsetYcolor, 0, offsetXcolor, offsetYcolor, canvas.width /2);
     gradient.addColorStop(0, innerColor);
     gradient.addColorStop(1, outerColor);
 
@@ -115,7 +116,7 @@ function drawLissajousTrochoid(Rout, Rin, dbyr, N, a, B, M = 100, PointCount = 1
         minY = Math.min(minY, point.y);
     }
 
-    const margin = 0.03;  // 3%の余白
+    const margin = 0.05;  // 5%の余白
     const scaleX = (canvas.width * (1 - 2 * margin)) / (maxX - minX);
     const scaleY = (canvas.height * (1 - 2 * margin)) / (maxY - minY);
     const finalScale = Math.min(scaleX, scaleY);  
@@ -134,54 +135,138 @@ function drawLissajousTrochoid(Rout, Rin, dbyr, N, a, B, M = 100, PointCount = 1
 
     ctx.clip();
 
-    // ctx.fillStyle = lineColor;
-    
-    // const fillOption = document.querySelector('input[name="fillOption"]:checked').value;
-    // if (fillOption === 'fill') {
-    //     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    // }
-
     ctx.restore();
+
+    // フォントサイズをキャンバスの高さに対して3%に設定
+    const fontSize = canvas.height * 0.02;
+
+    // 描画したいテキストの設定
+    const text = `R: ${Rout}, r: ${Rin}, D: ${dbyr}, N: ${N}, a: ${a}, b: ${B}, M: ${M}`;
+
+    // フォントスタイルの設定
+    ctx.font = `${fontSize}px Arial`;
+    ctx.fillStyle = "black";  // 文字色
+
+    // テキストのサイズを計算
+    const textWidth = ctx.measureText(text).width;
+
+    // テキストの位置（右下隅に配置）
+    const x = canvas.width - textWidth - 10;  // 10はマージン
+    const y = canvas.height - 10;  // 10はマージン
+
+    // テキストの描画
+    ctx.fillText(text, x, y);    
 }
 
+
+// ダウンロード関連
 // function updateDownloadLink() {
 //     const downloadLink = document.getElementById('downloadLink');
-//     const dataURL = canvas.toDataURL('image/jpeg');
+//     const scaleFactor = 10; // オリジナルのキャンバスのサイズに対するスケールファクター
+
+//     // オフスクリーンキャンバスを作成
+//     let offscreenCanvas = document.createElement("canvas");
+//     offscreenCanvas.width = canvas.width * scaleFactor;
+//     offscreenCanvas.height = canvas.height * scaleFactor;
+//     let offscreenCtx = offscreenCanvas.getContext("2d");
+
+//     // アンチエイリアシングを有効にする
+//     offscreenCtx.imageSmoothingEnabled = true;
+//     offscreenCtx.imageSmoothingQuality = 'high';  // 'high', 'medium', or 'low'
+
+//     // 現在のcanvasの内容をオフスクリーンcanvasに拡大描画
+//     offscreenCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, offscreenCanvas.width, offscreenCanvas.height);
+
+//     // オフスクリーンcanvasの内容を高品質のJPEG形式で取得
+//     const dataURL = offscreenCanvas.toDataURL('image/jpeg', 1.0);
 //     downloadLink.href = dataURL;
-//     downloadLink.download = "lissajous.jpg";  // ファイルの拡張子を .png から .jpg に変更
+//     downloadLink.download = "lissajous.jpg";
 // }
 
-function updateDownloadLink() {
-    const downloadLink = document.getElementById('downloadLink');
-    const scaleFactor = 10; // オリジナルのキャンバスのサイズに対するスケールファクター
+// document.getElementById('downloadLink').addEventListener('click', updateDownloadLink); // ダウンロードリンクのクリック時に高解像度画像生成処理を実行する
 
-    // オフスクリーンキャンバスを作成
-    let offscreenCanvas = document.createElement("canvas");
-    offscreenCanvas.width = canvas.width * scaleFactor;
-    offscreenCanvas.height = canvas.height * scaleFactor;
-    let offscreenCtx = offscreenCanvas.getContext("2d");
+//ダウンロード
+function updateDownloadLink(format, quality=0) {
+    const scaleFactor = 5;
+    const svg = document.getElementById('lissajous-svg');
+    const downloadLink = document.getElementById(`downloadLink${format.toUpperCase()}`);
 
-    // アンチエイリアシングを有効にする
-    offscreenCtx.imageSmoothingEnabled = true;
-    offscreenCtx.imageSmoothingQuality = 'high';  // 'high', 'medium', or 'low'
+    if (format === 'svg') {
+        // SVGファイルとして出力
+        const serializer = new XMLSerializer();
+        const svgString = serializer.serializeToString(svg);
+        const blob = new Blob([svgString], { type: 'image/svg+xml' });
+        const url = URL.createObjectURL(blob);
+        downloadLink.href = url;
+        downloadLink.download = 'lissajous.svg';
+    } else {
+        const canvas = document.createElement("canvas");
+        const svgElement = document.getElementById('lissajous-svg');
+        const xml = new XMLSerializer().serializeToString(svgElement);
+        
+        const img = new Image();
+        const svgData = new XMLSerializer().serializeToString(svg);
+        const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+        const svgUrl = URL.createObjectURL(svgBlob);
 
-    // 現在のcanvasの内容をオフスクリーンcanvasに拡大描画
-    offscreenCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, offscreenCanvas.width, offscreenCanvas.height);
+        img.onload = function () {
+            console.log("Image loaded");  // このログが表示されるか？
+            if(quality != 0) {
+                canvas.width = quality;
+                canvas.height = quality;
+                console.log("高画質" + quality);
+            } else {
+                // canvas.width = img.width;
+                // canvas.height = img.height;
+                canvas.width = 2000;
+                canvas.height = 2000;
+                console.log("通常 " + canvas.width);
+            }
 
-    // オフスクリーンcanvasの内容を高品質のJPEG形式で取得
-    const dataURL = offscreenCanvas.toDataURL('image/jpeg', 1.0);
-    downloadLink.href = dataURL;
-    downloadLink.download = "lissajous.jpg";
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataURL = canvas.toDataURL(`image/${format}`, 1.0);
+
+            fetch(dataURL)
+            .then(res => res.blob())
+            .then(blob => {
+                const url = URL.createObjectURL(blob);
+                downloadLink.href = url;
+                downloadLink.download = `lissajous.${format}`;
+                console.log(downloadLink.href);  // このログが表示されるか？何らかのデータが含まれているか？
+                // downloadLink.click(); // この行をコメントアウトしています
+                // URL.revokeObjectURL(url);  // この行もコメントアウトしています
+            });
+
+            // console.log(dataURL);  // このログが表示されるか？何らかのデータが含まれているか？
+            // downloadLink.href = dataURL;
+            // downloadLink.download = `lissajous.${format}`;
+            // // downloadLink.click();  // プログラム的にクリックイベントを発火
+            // URL.revokeObjectURL(svgUrl);
+        };
+
+        img.src = svgUrl;
+    }
 }
 
-document.getElementById('downloadLink').addEventListener('click', updateDownloadLink); // ダウンロードリンクのクリック時に高解像度画像生成処理を実行する
+// 各ボタンにイベントリスナーを追加
+document.getElementById('downloadLinkSVG').addEventListener('click', () => updateDownloadLink('svg'));
+document.getElementById('downloadLinkJPG').addEventListener('click', () => updateDownloadLink('jpg'));
+document.getElementById('downloadLinkPNG').addEventListener('click', () => updateDownloadLink('png'));
+// document.getElementById('downloadLinkJPG-high').addEventListener('click', () => updateDownloadLink('jpg',0));
+// document.getElementById('downloadLinkPNG-high').addEventListener('click', () => updateDownloadLink('png',0));
 
+// 設定パラメータに基づいて再描画
 function updateAndDraw() {
 
-    ctx.save();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.translate(offsetX, offsetY);
-    ctx.scale(scale, scale);
+    const canvasElement = document.getElementById('lissajousCanvas');
+    const svgContainer = document.getElementById('svgContainer');
+
+    // Canvasの場合
+    // ctx.save();
+    // ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // ctx.translate(offsetX, offsetY);
+    // ctx.scale(scale, scale);
 
     const R = parseFloat(RInput.value);
     const r = parseFloat(rInput.value);
@@ -191,60 +276,33 @@ function updateAndDraw() {
     const b = parseFloat(bInput.value);
     const M = parseInt(MInput.value, 10);
     const PointCount = parseInt(PointCountInput.value, 10);
-    drawLissajousTrochoid(R, r, D, N, a, b, M, PointCount);
-
-    ctx.restore();
-}
-
-// 初期描画
-updateAndDraw();
-
-// アニメーション関連
-let animationTimerId = null; // setTimeoutのIDを保持する変数
-
-let bValue = 1;
-const bMax = 100;
-const animationDelay = 100; // 0.5秒
-
-function startAnimation() {
-    // 初期値の設定
-    bValue = 1;
-
-    // アニメーションの実行
-    function step() {
-        if (bValue <= bMax) {
-            bInput.value = bValue;
-            aInput.value = bValue - 1; // aの値をb-1に設定
-
-            updateAndDraw();
-
-            bValue += 2;
-            animationTimerId = setTimeout(step, animationDelay); // 次のステップをスケジュール
-        }
+    
+    if (true) {
+        canvasElement.style.display = 'none'; // canvasを非表示
+        svgContainer.style.display = 'block'; // SVGを表示
+        drawLissajousTrochoidSVG(R, r, D, N, a, b, M, PointCount);
+    } else {
+        canvasElement.style.display = 'block'; // canvasを表示
+        svgContainer.style.display = 'none'; // SVGを非表示
+        drawLissajousTrochoid(R, r, D, N, a, b, M, PointCount);
     }
-
-    step(); // 最初のステップを実行
+    
+    // 以下をコメントアウト
+    // ctx.restore();
 }
 
-function updateValueDisplay(elementId, value) {
-    document.getElementById(elementId + "Display").innerText = value;
-}
-
-// document.getElementById('startAnimation').addEventListener('click', startAnimation);
-
-// document.getElementById('stopAnimation').addEventListener('click', function() {
-//     if (animationTimerId !== null) {
-//         clearTimeout(animationTimerId);  // setTimeoutのキャンセル
-//         animationTimerId = null;
-//     }
-// });
+// drawLissajousTrochoidSVG関数内で
+// SVG要素をDOMに追加する部分
+// この例ではbody要素に追加していますが、
+// 必要に応じて適切な位置に追加してください。
+// document.body.appendChild(svg);
 
 // 背景用のランダムな薄い色を返す関数
 function generateRandomLightColor() {
     let color = '#';
     for (let i = 0; i < 3; i++) {
-        // 192から255の範囲の整数を取得する
-        const value = Math.floor(Math.random() * 64) + 192;
+        // (255 - 155)から255の範囲の整数を取得する
+        const value = Math.floor(Math.random() * (255 - 155 +1)) + 155;
         const component = value.toString(16).toUpperCase().padStart(2, '0'); // 16進数に変換し、2桁になるように0でパディングする
         color += component;
     }
@@ -255,8 +313,8 @@ function generateRandomLightColor() {
 function generateRandomDarkColor() {
     let color = '#';
     for (let i = 0; i < 3; i++) {
-        // 0から127の範囲の整数を取得する
-        const value = Math.floor(Math.random() * 128);
+        // 0から100の範囲の整数を取得する
+        const value = Math.floor(Math.random() * 100);
         const component = value.toString(16).toUpperCase().padStart(2, '0'); // 16進数に変換し、2桁になるように0でパディングする
         color += component;
     }
@@ -277,8 +335,8 @@ document.getElementById("a-equal-b").addEventListener("click", function() {
     const aValue = document.getElementById("aValue").value;
     document.getElementById("bValue").value = aValue;
 
-    // 既存の関数を使用してディスプレイを更新
-    updateValueDisplay('bValue', aValue);
+    // 既存の関数を使用してディスプレイを更新    
+    syncAndTrigger('bValueDisplay', 'bValue', aValue);
     updateAndDraw();
 });
 
@@ -287,7 +345,7 @@ document.getElementById("a-equal--b").addEventListener("click", function() {
     document.getElementById("bValue").value = -aValue;
 
     // 既存の関数を使用してディスプレイを更新
-    updateValueDisplay('bValue', -aValue);
+    syncAndTrigger('bValueDisplay', 'bValue', -aValue);
     updateAndDraw();
 });
 
@@ -441,7 +499,6 @@ function syncValue(id, value) {
 }
 
 // 数字おまかせ
-// 数字おまかせ
 document.getElementById("randomize-parameter").addEventListener("click", function() {
     // Randomize parameters
     var R = Math.floor(Math.random() * 100) + 1;
@@ -449,7 +506,7 @@ document.getElementById("randomize-parameter").addEventListener("click", functio
     var D = Math.random() * 20 + 0.01;
     var N = Math.floor(Math.random() * 100) + 1;
     var a = Math.random() * 20 - 10;
-    var x = Math.floor(Math.random() * 3) + 1;
+    var x = (Math.floor(Math.random() * 5) + 1)*(Math.floor(Math.random() * 5) + 1)+1;
     var b = a / x;
     if(x==1 && Math.random()<0.5){
         b = b + 0.001;
@@ -482,4 +539,134 @@ function syncAndTrigger(textId, sliderId, value) {
         textElement.dispatchEvent(new Event('input'));
         sliderElement.dispatchEvent(new Event('input'));
     }
+}
+
+// SVGでの描画
+function drawLissajousTrochoidSVG(Rout, Rin, dbyr, N, a, B, M = 100, PointCount = 10000){
+    const svgContainer = document.getElementById('svgContainer');
+
+    //既存のSVG要素を削除
+    while (svgContainer.firstChild) {
+        svgContainer.removeChild(svgContainer.firstChild);
+    }
+
+    const innerColor = innerColorInput.value;
+    const outerColor = outerColorInput.value;
+    const lineColor = lineColorInput.value;
+    const lineWidth = parseFloat(lineWidthInput.value); // 線の太さを取得
+    const points = calculateLissajousTrochoid(Rout, Rin, dbyr, N, a, B, M , PointCount);
+
+    // 最大および最小のxとyの座標を取得
+    let maxX = -Infinity;
+    let minX = Infinity;
+    let maxY = -Infinity;
+    let minY = Infinity;
+
+    for (const point of points) {
+        maxX = Math.max(maxX, point.x);
+        minX = Math.min(minX, point.x);
+        maxY = Math.max(maxY, point.y);
+        minY = Math.min(minY, point.y);
+    }
+
+    const margin = 0.05;  // 5%の余白
+    const svgWidth = canvas.width;
+    const svgHeight = canvas.height;
+    const scaleX = (svgWidth * (1 - 2 * margin)) / (maxX - minX);
+    const scaleY = (svgHeight * (1 - 2 * margin)) / (maxY - minY);
+    const finalScale = Math.min(scaleX, scaleY);  
+    const adjustedOffsetX = svgWidth * margin - minX * finalScale;
+    const adjustedOffsetY = svgHeight * margin - minY * finalScale;
+
+    // SVG要素を作成
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttributeNS(null, 'width', svgWidth);
+    svg.setAttributeNS(null, 'height', svgHeight);
+
+    // 背景と外枠を描画
+    drawBackground(svg, svgNS, svgWidth, svgHeight, innerColor, outerColor);
+
+    // パスデータを作成
+    let pathData = '';
+    for (const point of points) {
+        const adjustedX = point.x * finalScale + adjustedOffsetX;
+        const adjustedY = point.y * finalScale + adjustedOffsetY;
+        pathData += `${adjustedX},${adjustedY} `;
+    }
+
+    // パス要素を作成
+    const path = document.createElementNS(svgNS, 'polyline');
+    path.setAttributeNS(null, 'points', pathData);
+    path.setAttributeNS(null, 'fill', 'none');
+    path.setAttributeNS(null, 'stroke', lineColor);
+    path.setAttributeNS(null, 'stroke-width', lineWidth);
+
+    // パス要素をSVGに追加
+    svg.appendChild(path);
+
+    // テキスト要素を作成
+    const fontSize = svgHeight * 0.02;
+    const text = `R: ${Rout}, r: ${Rin}, D: ${dbyr}, N: ${N}, a: ${a}, b: ${B}, M: ${M}, X:@aero_iki`;
+    const textElement = document.createElementNS(svgNS, 'text');
+    textElement.setAttributeNS(null, 'x', svgWidth - 10);
+    textElement.setAttributeNS(null, 'y', svgHeight - 10);
+    textElement.setAttributeNS(null, 'font-size', fontSize);
+    textElement.setAttributeNS(null, 'text-anchor', 'end');
+    textElement.textContent = text;
+
+    // テキスト要素をSVGに追加
+    svg.appendChild(textElement);
+
+    // 既存のSVG要素を削除
+    const existingSVG = document.getElementById('lissajous-svg');
+    if (existingSVG) {
+        document.body.removeChild(existingSVG);
+    }
+
+    // SVG要素をDOMに追加
+    svg.setAttribute('id', 'lissajous-svg');
+    document.body.appendChild(svg);
+
+    svgContainer.innerHTML = ''; // 既存のSVG要素をクリア
+    svgContainer.appendChild(svg); // 新しいSVG要素を追加
+    
+}
+
+function drawBackground(svg, svgNS, svgWidth, svgHeight, innerColor, outerColor) {
+    // グラデーションの背景を作成
+    const defs = document.createElementNS(svgNS, "defs");
+    const radialGradient = document.createElementNS(svgNS, "radialGradient");
+    radialGradient.setAttributeNS(null, 'id', 'backgroundRadialGradient');
+    radialGradient.setAttributeNS(null, 'cx', '50%');
+    radialGradient.setAttributeNS(null, 'cy', '50%');
+    radialGradient.setAttributeNS(null, 'r', '50%');
+    
+    const stop1 = document.createElementNS(svgNS, "stop");
+    stop1.setAttributeNS(null, 'offset', '0%');
+    stop1.setAttributeNS(null, 'stop-color', innerColor);
+    
+    const stop2 = document.createElementNS(svgNS, "stop");
+    stop2.setAttributeNS(null, 'offset', '100%');
+    stop2.setAttributeNS(null, 'stop-color', outerColor);
+
+    radialGradient.appendChild(stop1);
+    radialGradient.appendChild(stop2);
+    defs.appendChild(radialGradient);
+    svg.appendChild(defs);
+
+    const backgroundRect = document.createElementNS(svgNS, 'rect');
+    backgroundRect.setAttributeNS(null, 'width', svgWidth);
+    backgroundRect.setAttributeNS(null, 'height', svgHeight);
+    backgroundRect.setAttributeNS(null, 'fill', 'url(#backgroundRadialGradient)');
+    svg.appendChild(backgroundRect);
+
+    // 外枠を追加
+    const outerRect = document.createElementNS(svgNS, 'rect');
+    outerRect.setAttributeNS(null, 'width', svgWidth);
+    outerRect.setAttributeNS(null, 'height', svgHeight);
+    outerRect.setAttributeNS(null, 'fill', 'none');
+    outerRect.setAttributeNS(null, 'stroke', 'black');
+    outerRect.setAttributeNS(null, 'stroke-width', '2');
+    svg.appendChild(outerRect);
 }

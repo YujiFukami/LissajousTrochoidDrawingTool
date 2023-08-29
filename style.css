@@ -185,12 +185,12 @@ input[type="radio"] {
     gap: 20px;
 }
 
-.control-group4, .control-lineWidth,.control-color{
+.control-group4,.control-group5, .control-lineWidth,.control-color{
     display: flex;
     justify-content: center;
 }
 
-.control-group4 #downloadLink {
+.control-group4 .downloadlink {
     display: inline-block;
     background-color: #4CAF50;
     color: white;
@@ -204,7 +204,7 @@ input[type="radio"] {
     border-radius: 5px;
 }
 
-.control-group4 #downloadLink:hover {
+.control-group4 .downloadlink:hover {
     background-color: #45a049;
 }
 

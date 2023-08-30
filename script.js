@@ -11,6 +11,9 @@ const bInput = document.getElementById('bValue');
 const MInput = document.getElementById('MValue');
 const PointCountInput = document.getElementById('PointCountValue');
 
+// チェックボックスの状態を取得
+const checkbox = document.getElementById('print-checkbox');
+
 const A = canvas.width / 2 * 0.8;  // Adjusting amplitude based on the canvas size
 const B = canvas.height / 2 * 0.8;
 let offsetX = 0;
@@ -226,13 +229,16 @@ function updateDownloadLink(format, quality=0) {
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             const dataURL = canvas.toDataURL(`image/${format}`, 1.0);
+            
+            const filename =  getfilename();
 
             fetch(dataURL)
             .then(res => res.blob())
             .then(blob => {
                 const url = URL.createObjectURL(blob);
                 downloadLink.href = url;
-                downloadLink.download = `lissajous.${format}`;
+                // downloadLink.download = `lissajous.${format}`;
+                downloadLink.download = filename +`.${format}`;
                 console.log(downloadLink.href);  // このログが表示されるか？何らかのデータが含まれているか？
                 // downloadLink.click(); // この行をコメントアウトしています
                 // URL.revokeObjectURL(url);  // この行もコメントアウトしています
@@ -255,6 +261,21 @@ document.getElementById('downloadLinkJPG').addEventListener('click', () => updat
 document.getElementById('downloadLinkPNG').addEventListener('click', () => updateDownloadLink('png'));
 // document.getElementById('downloadLinkJPG-high').addEventListener('click', () => updateDownloadLink('jpg',0));
 // document.getElementById('downloadLinkPNG-high').addEventListener('click', () => updateDownloadLink('png',0));
+
+// 画像として出力する際のファイル名を作成
+function getfilename(){
+    const R = parseFloat(RInput.value);
+    const r = parseFloat(rInput.value);
+    const D = parseFloat(DInput.value);
+    const N = parseInt(NInput.value, 10);
+    const a = parseFloat(aInput.value);
+    const b = parseFloat(bInput.value);
+    const M = parseInt(MInput.value, 10);    
+    const text = `R${R}_r${r}_D${D}_N${N}_a${a}_b${b}_M${M}`;
+    return text
+}
+    
+
 
 // 設定パラメータに基づいて再描画
 function updateAndDraw() {
@@ -616,7 +637,10 @@ function drawLissajousTrochoidSVG(Rout, Rin, dbyr, N, a, B, M = 100, PointCount 
     textElement.textContent = text;
 
     // テキスト要素をSVGに追加
-    svg.appendChild(textElement);
+    // チェックボックスがチェックされているかどうか
+    if (checkbox.checked) {
+        svg.appendChild(textElement);
+    }
 
     // 既存のSVG要素を削除
     const existingSVG = document.getElementById('lissajous-svg');
@@ -670,3 +694,8 @@ function drawBackground(svg, svgNS, svgWidth, svgHeight, innerColor, outerColor)
     outerRect.setAttributeNS(null, 'stroke-width', '2');
     svg.appendChild(outerRect);
 }
+
+// click イベントリスナーを追加
+checkbox.addEventListener('click', function() {
+    updateAndDraw();    
+});

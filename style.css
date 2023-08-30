@@ -66,6 +66,12 @@ input[type="radio"] {
     height: 3vh;
 }
 
+.common-checkbox{
+    width: 4vh;
+    height: 4vh;
+    font-size: 3vh;
+}
+
 /* ツイートボタン */
 .twitter-button {
     background-color: #1DA1F2; /* Twitterの青色 */
@@ -170,6 +176,13 @@ input[type="radio"] {
     .twitter-link-button{
         font-size:3vw;
     }
+
+    .common-checkbox{
+        width: 3vh;
+        height: 3vh;
+        font-size: 3vh;
+    }
+
 }
 
 .title-canvas{

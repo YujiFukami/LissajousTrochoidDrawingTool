@@ -341,6 +341,17 @@ function generateRandomDarkColor() {
     }
     return color;
 }
+// 完全にランダムに色を決定する//Ver1.06追加 結局使わない
+function generateRandomColor() {
+    let color = '#';
+    for (let i = 0; i < 3; i++) {
+        // 0から100の範囲の整数を取得する
+        const value = Math.floor(Math.random() * 255);
+        const component = value.toString(16).toUpperCase().padStart(2, '0'); // 16進数に変換し、2桁になるように0でパディングする
+        color += component;
+    }
+    return color;
+}
 
 // 「おまかせ」ボタンのクリックイベントに結び付ける
 document.getElementById('randomizeColors').addEventListener('click', function() {

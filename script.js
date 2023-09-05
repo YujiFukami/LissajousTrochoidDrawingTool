@@ -355,9 +355,18 @@ function generateRandomColor() {
 
 // 「おまかせ」ボタンのクリックイベントに結び付ける
 document.getElementById('randomizeColors').addEventListener('click', function() {
-    innerColorInput.value = generateRandomLightColor();
-    outerColorInput.value = generateRandomLightColor();
-    lineColorInput.value = generateRandomDarkColor();
+    if (Math.random() < 0.5) {//Ver1.07
+        // 50%の確率でこのブロックが実行される
+        innerColorInput.value = generateRandomLightColor();
+        outerColorInput.value = generateRandomLightColor();
+        lineColorInput.value = generateRandomDarkColor();
+    } else {
+        // 50%の確率でこのブロックが実行される
+        innerColorInput.value = generateRandomDarkColor();
+        outerColorInput.value = generateRandomDarkColor();
+        lineColorInput.value = generateRandomLightColor();
+    }
+    
     updateAndDraw(); // 描画を更新
 });
 

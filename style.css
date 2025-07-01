@@ -18,6 +18,63 @@
     font-size: 4vh;
 }
 
+/* タイトルのフォントサイズを調整 */
+.title {
+    font-size: 2.5vh;
+    margin: 10px 0;
+}
+
+/* ズーム制御UI */
+.zoom-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+}
+
+.zoom-button {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    min-width: 40px;
+}
+
+.zoom-button:hover {
+    background: #45a049;
+}
+
+.zoom-button:active {
+    background: #3d8b40;
+}
+
+.zoom-level {
+    background: #f0f0f0;
+    padding: 6px 12px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-weight: bold;
+    font-size: 14px;
+    color: #333;
+}
+
+/* SVGコンテナにカーソル表示 */
+#svgContainer {
+    cursor: grab;
+    user-select: none;
+    overflow: hidden;
+}
+
+#svgContainer:active {
+    cursor: grabbing;
+}
+
 .control-group{
     display: flex;
     flex-direction: row;
@@ -181,6 +238,24 @@ input[type="radio"] {
         width: 3vh;
         height: 3vh;
         font-size: 3vh;
+    }
+
+    /* タイトルのフォントサイズを調整（縦長デバイス） */
+    .title {
+        font-size: 4vw;
+        margin: 10px 0;
+    }
+
+    /* ズーム制御UI（縦長デバイス） */
+    .zoom-button {
+        padding: 6px 10px;
+        font-size: 14px;
+        min-width: 35px;
+    }
+
+    .zoom-level {
+        font-size: 12px;
+        padding: 4px 8px;
     }
 
 }

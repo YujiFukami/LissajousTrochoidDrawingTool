@@ -1,160 +1,143 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <!-- メタ情報 -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="リサージュ×トロコイド曲線を描画できるWebアプリケーション">
-    <meta name="keywords" content="リサージュ曲線,トロコイド曲線,曼荼羅,数学,幾何学">
-    
-    <title>曼荼羅エクストリーム ver1.08</title>
-    
-    <!-- CSS -->
+    <meta name="description" content="リサージュ曲線とトロコイド曲線を組み合わせた図形を描画するWebアプリケーション">
+    <meta name="keywords" content="リサージュ曲線,トロコイド曲線,曼荼羅,数学,幾何学,SVG">
+    <title>曼荼羅エクストリーム ver1.0.9</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
-    <!-- メインコンテナ -->
-    <div class="center-wrapper">
-        <!-- タイトルと描画エリア -->
-        <div class="title-canvas">
-            <h1 class="title">曼荼羅エクストリーム ver1.08</h1>
-            
-            <!-- SVG描画コンテナ -->
-            <div id="svgContainer" class="drawing-container">
-                <!-- SVG要素がここに動的に追加されます -->
-            </div>
-            
-            <!-- ズーム制御UI -->
-            <div class="zoom-controls">
-                <button class="zoom-button" id="zoomIn" title="拡大">🔍+</button>
-                <button class="zoom-button" id="zoomOut" title="縮小">🔍-</button>
-                <button class="zoom-button" id="zoomReset" title="全体表示">⌂</button>
+    <main class="center-wrapper">
+        <section class="title-canvas" aria-label="描画エリア">
+            <h1 class="title">曼荼羅エクストリーム ver1.0.9</h1>
+
+            <div id="svgContainer" class="drawing-container"></div>
+
+            <div class="zoom-controls" aria-label="ズーム操作">
+                <button class="zoom-button" id="zoomIn" type="button" title="拡大">+</button>
+                <button class="zoom-button" id="zoomOut" type="button" title="縮小">-</button>
+                <button class="zoom-button" id="zoomReset" type="button" title="全体表示">Reset</button>
                 <span class="zoom-level" id="zoomLevel">100%</span>
             </div>
-            
-            <!-- Canvas描画エリア（現在は非表示） -->
+
             <canvas id="lissajousCanvas" class="drawing-canvas"></canvas>
-        </div>
-        <!-- コントロールパネル -->
-        <div class="control-container">
-            <!-- 数値パラメータ制御グループ -->
-            <div class="control-group control-group1">
-                <!-- 外円半径 R -->
-                <div class="range-control">
-                    <label for="RValue" title="外円の半径">R: </label>
-                    <input type="text" id="RValueDisplay" value="9" oninput="syncValue('RValue', this.value); updateAndDraw();" class="param-input">
-                    <input type="range" id="RValue" value="9" min="1" max="250" step="1" oninput="syncValue('RValueDisplay', this.value); updateAndDraw();" class="param-slider">
+        </section>
+
+        <aside class="control-container" aria-label="操作パネル">
+            <section class="control-section">
+                <h2 class="section-title">数値</h2>
+                <div class="control-group control-group1">
+                    <div class="range-control">
+                        <label for="RValue" title="外円の半径">R</label>
+                        <input type="text" id="RValueDisplay" value="9" oninput="syncValue('RValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="RValue" value="9" min="1" max="250" step="1" oninput="syncValue('RValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+
+                    <div class="range-control">
+                        <label for="rValue" title="内円の半径">r</label>
+                        <input type="text" id="rValueDisplay" value="4" oninput="syncValue('rValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="rValue" value="4" min="1" max="250" step="1" oninput="syncValue('rValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+
+                    <div class="range-control">
+                        <label for="DValue" title="描画点の内円からの距離">D</label>
+                        <input type="text" id="DValueDisplay" value="0.71" oninput="syncValue('DValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="DValue" value="0.71" min="0.01" max="20" step="0.01" oninput="syncValue('DValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+
+                    <div class="range-control">
+                        <label for="NValue" title="周期を制御するパラメータ">N</label>
+                        <input type="text" id="NValueDisplay" value="21" oninput="syncValue('NValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="NValue" value="21" min="1" max="100" step="1" oninput="syncValue('NValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+
+                    <div class="range-control">
+                        <label for="aValue" title="X軸方向の係数">a</label>
+                        <input type="text" id="aValueDisplay" value="6.911" oninput="syncValue('aValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="aValue" value="6.911" min="-10" max="10" step="0.001" oninput="syncValue('aValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+
+                    <div class="range-control">
+                        <label for="bValue" title="Y軸方向の係数">b</label>
+                        <input type="text" id="bValueDisplay" value="-6.911" oninput="syncValue('bValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="bValue" value="-6.911" min="-10" max="10" step="0.001" oninput="syncValue('bValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+
+                    <div class="range-control">
+                        <label for="MValue" title="曲線の分割数">M</label>
+                        <input type="text" id="MValueDisplay" value="344" oninput="syncValue('MValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="MValue" value="344" min="100" max="1000" step="1" oninput="syncValue('MValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+                </div>
+            </section>
+
+            <section class="control-section">
+                <h2 class="section-title">操作</h2>
+                <div class="control-ab">
+                    <button class="common-button" id="randomize-parameter" type="button" title="綺麗になりやすいランダムなパラメータを生成">数字おまかせ</button>
+                    <button class="common-button" id="a-equal-b" type="button" title="aとbを同じ値にする">a=b</button>
+                    <button class="common-button" id="a-equal--b" type="button" title="bをaの反対符号にする">a=-b</button>
+                    <button class="common-button" id="save-parameter" type="button" title="現在のパラメータを一時保存">一時保存</button>
+                    <button class="common-button" id="load-parameter" type="button" title="保存したパラメータを呼び出し">呼出</button>
+                    <label class="checkbox-container" for="print-checkbox" title="画像にパラメータ情報を印字">
+                        <input type="checkbox" class="common-checkbox" id="print-checkbox" checked>
+                        <span>印字</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="control-section">
+                <h2 class="section-title">色</h2>
+                <div class="control-group control-color">
+                    <div class="color-control">
+                        <label for="innerColor">内側</label>
+                        <input type="color" id="innerColor" value="#FFFFFF" oninput="updateAndDraw()" title="背景グラデーションの内側色">
+                    </div>
+                    <div class="color-control">
+                        <label for="outerColor">外側</label>
+                        <input type="color" id="outerColor" value="#FFFFFF" oninput="updateAndDraw()" title="背景グラデーションの外側色">
+                    </div>
+                    <div class="color-control">
+                        <label for="lineColor">線</label>
+                        <input type="color" id="lineColor" value="#000000" oninput="updateAndDraw()" title="曲線の色">
+                    </div>
+                    <button class="common-button" id="randomizeColors" type="button" title="作品になりやすい配色を生成">色おまかせ</button>
                 </div>
 
-                <!-- 内円半径 r -->
-                <div class="range-control">
-                    <label for="rValue" title="内円の半径">r: </label>
-                    <input type="text" id="rValueDisplay" value="4" oninput="syncValue('rValue', this.value); updateAndDraw();" class="param-input">
-                    <input type="range" id="rValue" value="4" min="1" max="250" step="1" oninput="syncValue('rValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                <div class="control-group control-lineWidth">
+                    <label for="lineWidth" title="描画する線の太さ">線太さ</label>
+                    <input type="text" id="lineWidthDisplay" value="0.05" oninput="syncValue('lineWidth', this.value); updateAndDraw();" class="param-input">
+                    <input type="range" id="lineWidth" value="0.05" min="0.01" max="0.2" step="0.01" oninput="syncValue('lineWidthDisplay', this.value); updateAndDraw();" class="param-slider">
                 </div>
+            </section>
 
-                <!-- 距離パラメータ D -->
-                <div class="range-control">
-                    <label for="DValue" title="描画点の内円からの距離">D: </label>
-                    <input type="text" id="DValueDisplay" value="0.71" oninput="syncValue('DValue', this.value); updateAndDraw();" class="param-input">
-                    <input type="range" id="DValue" value="0.71" min="0.01" max="20" step="0.01" oninput="syncValue('DValueDisplay', this.value); updateAndDraw();" class="param-slider">
-                </div>
-
-                <!-- 周期パラメータ N -->
-                <div class="range-control">
-                    <label for="NValue" title="周期を制御するパラメータ">N: </label>
-                    <input type="text" id="NValueDisplay" value="21" oninput="syncValue('NValue', this.value); updateAndDraw();" class="param-input">
-                    <input type="range" id="NValue" value="21" min="1" max="100" step="1" oninput="syncValue('NValueDisplay', this.value); updateAndDraw();" class="param-slider">
-                </div>
-
-                <!-- X軸係数 a -->
-                <div class="range-control">
-                    <label for="aValue" title="X軸方向の係数">a: </label>
-                    <input type="text" id="aValueDisplay" value="6.911" oninput="syncValue('aValue', this.value); updateAndDraw();" class="param-input">
-                    <input type="range" id="aValue" value="6.911" min="-10" max="10" step="0.001" oninput="syncValue('aValueDisplay', this.value); updateAndDraw();" class="param-slider">
-                </div>
-
-                <!-- Y軸係数 b -->
-                <div class="range-control">
-                    <label for="bValue" title="Y軸方向の係数">b: </label>
-                    <input type="text" id="bValueDisplay" value="-6.911" oninput="syncValue('bValue', this.value); updateAndDraw();" class="param-input">
-                    <input type="range" id="bValue" value="-6.911" min="-10" max="10" step="0.001" oninput="syncValue('bValueDisplay', this.value); updateAndDraw();" class="param-slider">
-                </div>
-
-                <!-- 分割数 M -->
-                <div class="range-control">
-                    <label for="MValue" title="曲線の分割数">M: </label>
-                    <input type="text" id="MValueDisplay" value="344" oninput="syncValue('MValue', this.value); updateAndDraw();" class="param-input">
-                    <input type="range" id="MValue" value="344" min="100" max="1000" step="1" oninput="syncValue('MValueDisplay', this.value); updateAndDraw();" class="param-slider">
-                </div>
-
-            </div>
-            
-            <!-- パラメータ操作ボタン -->
-            <div class="control-ab">
-                <button class="common-button" id="randomize-parameter" title="ランダムなパラメータを生成">数字おまかせ</button>
-                <button class="common-button" id="a-equal-b" title="aとbの値を同じにする">a=b</button>
-                <button class="common-button" id="a-equal--b" title="aとbの値を逆符号にする">a=-b</button>
-                <button class="common-button" id="save-parameter" title="現在のパラメータを一時保存">一時保存</button>
-                <button class="common-button" id="load-parameter" title="保存したパラメータを呼び出し">呼出</button>
-                <div class="checkbox-container">
-                    <input type="checkbox" class="common-checkbox" id="print-checkbox" checked>
-                    <label for="print-checkbox" title="画像にパラメータ情報を印字">印字</label>
-                </div>
-            </div>
-            
-        
-            <!-- 色制御グループ -->
-            <div class="control-group control-color">
-                <div class="color-control">
-                    <label for="innerColor">内側色:</label>
-                    <input type="color" id="innerColor" value="#FFFFFF" oninput="updateAndDraw()" title="グラデーションの内側の色">
-                </div>
-                <div class="color-control">
-                    <label for="outerColor">外側色:</label>
-                    <input type="color" id="outerColor" value="#FFFFFF" oninput="updateAndDraw()" title="グラデーションの外側の色">
-                </div>
-                <div class="color-control">
-                    <label for="lineColor">線色:</label>
-                    <input type="color" id="lineColor" value="#000000" oninput="updateAndDraw()" title="曲線の色">
-                </div>
-                <button class="common-button" id="randomizeColors" title="ランダムな色を生成">色おまかせ</button>
-            </div>
-    
-            <!-- 線の太さ制御 -->
-            <div class="control-group control-lineWidth">
-                <label for="lineWidth" title="描画する線の太さ">線太さ: </label>
-                <input type="text" id="lineWidthDisplay" value="0.1" oninput="syncValue('lineWidth', this.value); updateAndDraw();" class="param-input">
-                <input type="range" id="lineWidth" value="0.05" min="0.01" max="0.2" step="0.01" oninput="syncValue('lineWidthDisplay', this.value); updateAndDraw();" class="param-slider">
-            </div>
-
-            <!-- ダウンロードとシェア -->
-            <div class="control-group control-group4">
-                <!-- 画像ダウンロードリンク -->
+            <section class="control-section control-group4">
+                <h2 class="section-title">出力と共有</h2>
                 <div class="download-section">
-                    <a class="downloadlink" id="downloadLinkSVG" download="lissajous.svg" title="SVG形式でダウンロード（ベクター画像）">SVG</a>
-                    <a class="downloadlink" id="downloadLinkJPG" download="lissajous.jpg" title="JPEG形式でダウンロード（高圧縮）">JPG</a>
-                    <a class="downloadlink" id="downloadLinkPNG" download="lissajous.png" title="PNG形式でダウンロード（高品質）">PNG</a>
+                    <a class="downloadlink" id="downloadLinkSVG" download="lissajous.svg" title="SVG形式でダウンロード">SVG</a>
+                    <a class="downloadlink" id="downloadLinkJPG" download="lissajous.jpg" title="JPEG形式でダウンロード">JPG</a>
+                    <a class="downloadlink" id="downloadLinkPNG" download="lissajous.png" title="PNG形式でダウンロード">PNG</a>
                 </div>
-                
-                <!-- ソーシャル機能 -->
+
                 <div class="social-section">
-                    <button class="twitter-button common-button" id="tweetButton" title="Twitterで作品をシェア">
-                        <i class="fab fa-twitter"></i>X(Twitter)で宣伝する
+                    <button class="twitter-button common-button" id="tweetButton" type="button" title="Xで作品をシェア">
+                        <span class="x-mark" aria-hidden="true">X</span>でシェア
                     </button>
-                    <a href="https://twitter.com/aero_iki" target="_blank" class="twitter-link-button" title="開発者のTwitterアカウント">
-                        <i class="fab fa-twitter"></i> 開発者のTwitter
+                    <a href="https://twitter.com/aero_iki" target="_blank" rel="noopener noreferrer" class="twitter-link-button" title="開発者のXアカウント">
+                        <span class="x-mark" aria-hidden="true">X</span> 開発者X
+                    </a>
+                    <a href="https://www.softex-celware.com/" target="_blank" rel="noopener noreferrer" class="developer-logo-link" title="SOFTEX-CELWARE ホームページ">
+                        <img src="softex-celware.png" alt="SOFTEX-CELWARE">
                     </a>
                 </div>
-            </div>
-        </div>
-    </div>
+            </section>
+        </aside>
+    </main>
 
-    <!-- JavaScript -->
     <script src="script.js"></script>
-    
-    <!-- Google AdSense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8123425893198524" crossorigin="anonymous"></script>
 </body>
 </html>

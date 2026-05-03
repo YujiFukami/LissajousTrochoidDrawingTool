@@ -1,49 +1,79 @@
-const express = require('express');
+const fs = require('fs');
+const http = require('http');
 const path = require('path');
-const app = express();
+const { version, name } = require('./package.json');
+
 const PORT = process.env.PORT || 3000;
+const PUBLIC_DIR = __dirname;
 
-// 静的ファイルの配信設定
-app.use(express.static(path.join(__dirname)));
+const MIME_TYPES = {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.ico': 'image/x-icon'
+};
 
-// メインページのルート
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'Top.html'));
-});
+function send(res, statusCode, body, contentType = 'text/html; charset=utf-8') {
+    res.writeHead(statusCode, { 'Content-Type': contentType });
+    res.end(body);
+}
 
-// Top.htmlへの直接アクセス
-app.get('/Top', (req, res) => {
-    res.sendFile(path.join(__dirname, 'Top.html'));
-});
+function sendFile(res, filePath) {
+    fs.readFile(filePath, (error, data) => {
+        if (error) {
+            send(res, 404, '<h1>404 - ページが見つかりません</h1><p><a href="/">メインページに戻る</a></p>');
+            return;
+        }
 
-// APIエンドポイント（将来の拡張用）
-app.get('/api/health', (req, res) => {
-    res.json({ 
-        status: 'OK', 
-        version: '1.0.7',
-        timestamp: new Date().toISOString()
+        const ext = path.extname(filePath).toLowerCase();
+        send(res, 200, data, MIME_TYPES[ext] || 'application/octet-stream');
     });
+}
+
+function resolvePublicPath(urlPath) {
+    const pathname = urlPath.split('?')[0];
+    const normalizedPath = pathname === '/' || pathname === '/Top' ? '/Top.html' : pathname;
+    const decodedPath = decodeURIComponent(normalizedPath);
+    const safePath = path.normalize(decodedPath).replace(/^(\.\.[/\\])+/, '');
+    const filePath = path.join(PUBLIC_DIR, safePath);
+
+    if (!filePath.startsWith(PUBLIC_DIR)) {
+        return null;
+    }
+
+    return filePath;
+}
+
+const server = http.createServer((req, res) => {
+    if (req.url === '/api/health') {
+        send(res, 200, JSON.stringify({
+            status: 'OK',
+            name,
+            version,
+            timestamp: new Date().toISOString()
+        }), 'application/json; charset=utf-8');
+        return;
+    }
+
+    const filePath = resolvePublicPath(req.url);
+    if (!filePath) {
+        send(res, 403, '<h1>403 - Forbidden</h1>');
+        return;
+    }
+
+    sendFile(res, filePath);
 });
 
-// 404エラーハンドリング
-app.use((req, res) => {
-    res.status(404).send(`
-        <h1>404 - ページが見つかりません</h1>
-        <p><a href="/">メインページに戻る</a></p>
-    `);
+server.listen(PORT, () => {
+    console.log('Mandala Extreme server started');
+    console.log(`URL: http://localhost:${PORT}`);
+    console.log(`Version: ${version}`);
+    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
 });
 
-// エラーハンドリング
-app.use((err, req, res, next) => {
-    console.error(err.stack);
-    res.status(500).send('サーバーエラーが発生しました');
-});
-
-// サーバー起動
-app.listen(PORT, () => {
-    console.log(`🎨 曼荼羅エクストリーム(仮名) サーバーが起動しました`);
-    console.log(`📍 URL: http://localhost:${PORT}`);
-    console.log(`⚡ 環境: ${process.env.NODE_ENV || 'development'}`);
-});
-
-module.exports = app;
+module.exports = server;

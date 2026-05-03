@@ -1,7 +1,7 @@
 {
   "name": "lissajous-trochoid-drawing-tool",
   "version": "1.0.9",
-  "description": "曼荼羅エクストリーム(仮名) - リサージュ×トロコイド曲線描画ツール with ズーム・パン機能",
+  "description": "リサージュ曲線とトロコイド曲線を組み合わせた図形を描画するWebアプリケーション",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
@@ -9,10 +9,7 @@
     "build": "echo 'No build step required for this static app'",
     "test": "echo 'No tests specified'"
   },
-  "dependencies": {
-    "express": "^4.18.2",
-    "puppeteer": "^22.13.1"
-  },
+  "dependencies": {},
   "devDependencies": {
     "nodemon": "^3.0.1"
   },

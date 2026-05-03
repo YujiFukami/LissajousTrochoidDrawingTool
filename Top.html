@@ -89,6 +89,22 @@
                 </div>
             </section>
 
+            <section class="control-section animation-section">
+                <h2 class="section-title">アニメーション</h2>
+                <div class="animation-controls">
+                    <button class="common-button" id="set-animation-start" type="button" title="現在の設定を開始状態として保存">開始に設定</button>
+                    <button class="common-button" id="set-animation-end" type="button" title="現在の設定を終了状態として保存">終了に設定</button>
+                    <label class="duration-control" for="animation-duration">
+                        <span>時間</span>
+                        <input type="number" id="animation-duration" min="0.5" max="60" step="0.5" value="5">
+                        <span>秒</span>
+                    </label>
+                    <button class="common-button" id="play-animation" type="button" title="開始状態から終了状態へ再生">再生</button>
+                    <button class="common-button" id="stop-animation" type="button" title="アニメーションを停止">停止</button>
+                </div>
+                <div class="animation-status" id="animation-status">開始: 未設定 / 終了: 未設定</div>
+            </section>
+
             <section class="control-section">
                 <h2 class="section-title">色</h2>
                 <div class="control-group control-color">

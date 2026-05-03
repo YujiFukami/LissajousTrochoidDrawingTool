@@ -238,6 +238,40 @@ body {
     cursor: pointer;
 }
 
+.animation-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.duration-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.duration-control input {
+    width: 68px;
+    height: 32px;
+    padding: 4px 6px;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    font-size: 15px;
+    text-align: right;
+}
+
+.animation-status {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
 .common-checkbox {
     width: 21px;
     height: 21px;
@@ -430,6 +464,17 @@ input[type="color"] {
     .zoom-button {
         min-height: 28px;
         padding: 5px 8px;
+        font-size: 13px;
+    }
+
+    .duration-control,
+    .animation-status {
+        font-size: 12px;
+    }
+
+    .duration-control input {
+        width: 58px;
+        height: 28px;
         font-size: 13px;
     }
 

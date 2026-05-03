@@ -92,6 +92,14 @@ const DOM = {
             loadParams: document.getElementById('load-parameter'),
             randomizeColors: document.getElementById('randomizeColors'),
             tweet: document.getElementById('tweetButton'),
+            animation: {
+                setStart: document.getElementById('set-animation-start'),
+                setEnd: document.getElementById('set-animation-end'),
+                duration: document.getElementById('animation-duration'),
+                play: document.getElementById('play-animation'),
+                stop: document.getElementById('stop-animation'),
+                status: document.getElementById('animation-status')
+            },
             downloads: {
                 svg: document.getElementById('downloadLinkSVG'),
                 jpg: document.getElementById('downloadLinkJPG'),
@@ -125,6 +133,12 @@ const DOM = {
             this.controls.loadParams,
             this.controls.randomizeColors,
             this.controls.tweet,
+            this.controls.animation.setStart,
+            this.controls.animation.setEnd,
+            this.controls.animation.duration,
+            this.controls.animation.play,
+            this.controls.animation.stop,
+            this.controls.animation.status,
             this.controls.downloads.svg,
             this.controls.downloads.jpg,
             this.controls.downloads.png,
@@ -194,6 +208,18 @@ class ParameterManager {
         );
     }
 
+    static getCurrentDrawingState() {
+        return {
+            params: ParameterManager.getCurrentParameters(),
+            colors: {
+                inner: DOM.colors.inner.value,
+                outer: DOM.colors.outer.value,
+                line: DOM.colors.line.value,
+                lineWidth: ParameterManager.parseValue(DOM.colors.lineWidth.value)
+            }
+        };
+    }
+
     static parseValue(value, type = 'float') {
         const parsed = type === 'integer' ? parseInt(value, 10) : parseFloat(value);
         return Number.isFinite(parsed) ? parsed : 0;
@@ -225,6 +251,42 @@ class ParameterManager {
                 ParameterManager.setParameter(key, value);
             }
         });
+    }
+
+    static setDrawingState(state) {
+        ParameterManager.setParameters(state.params);
+        if (state.colors) {
+            if (state.colors.inner) DOM.colors.inner.value = state.colors.inner;
+            if (state.colors.outer) DOM.colors.outer.value = state.colors.outer;
+            if (state.colors.line) DOM.colors.line.value = state.colors.line;
+            if (state.colors.lineWidth !== undefined) {
+                const lineWidth = ParameterManager.formatDisplayNumber(state.colors.lineWidth);
+                DOM.colors.lineWidth.value = lineWidth;
+                DOM.colors.lineWidthDisplay.value = lineWidth;
+            }
+        }
+    }
+
+    static setInterpolatedDrawingState(state) {
+        Object.entries(state.params).forEach(([key, value]) => {
+            if (!DOM.params[key]) return;
+            const displayValue = key === 'M'
+                ? Math.round(value)
+                : ParameterManager.formatDisplayNumber(value);
+            DOM.params[key].display.value = displayValue;
+            DOM.params[key].slider.value = displayValue;
+        });
+
+        DOM.colors.inner.value = state.colors.inner;
+        DOM.colors.outer.value = state.colors.outer;
+        DOM.colors.line.value = state.colors.line;
+        const lineWidth = ParameterManager.formatDisplayNumber(state.colors.lineWidth);
+        DOM.colors.lineWidth.value = lineWidth;
+        DOM.colors.lineWidthDisplay.value = lineWidth;
+    }
+
+    static formatDisplayNumber(value) {
+        return Number(value).toFixed(3).replace(/\.?0+$/, '');
     }
 
     static generateRandomParameters() {
@@ -658,6 +720,114 @@ class SVGRenderer {
     }
 }
 
+class AnimationManager {
+    static startState = null;
+    static endState = null;
+    static frameId = null;
+    static startedAt = 0;
+
+    static setStart() {
+        AnimationManager.stop(false);
+        AnimationManager.startState = ParameterManager.getCurrentDrawingState();
+        AnimationManager.updateStatus();
+    }
+
+    static setEnd() {
+        AnimationManager.stop(false);
+        AnimationManager.endState = ParameterManager.getCurrentDrawingState();
+        AnimationManager.updateStatus();
+    }
+
+    static play() {
+        if (!AnimationManager.startState || !AnimationManager.endState) {
+            AnimationManager.updateStatus('開始と終了を設定してください');
+            return;
+        }
+
+        AnimationManager.stop(false);
+        AnimationManager.startedAt = performance.now();
+        AnimationManager.tick(AnimationManager.startedAt);
+    }
+
+    static stop(updateStatus = true) {
+        if (AnimationManager.frameId !== null) {
+            cancelAnimationFrame(AnimationManager.frameId);
+            AnimationManager.frameId = null;
+        }
+        if (updateStatus) {
+            AnimationManager.updateStatus();
+        }
+    }
+
+    static tick(now) {
+        const duration = AnimationManager.getDurationMs();
+        const progress = Math.min((now - AnimationManager.startedAt) / duration, 1);
+        const state = AnimationManager.interpolateState(
+            AnimationManager.startState,
+            AnimationManager.endState,
+            progress
+        );
+
+        ParameterManager.setInterpolatedDrawingState(state);
+        SVGRenderer.draw({
+            ...state.params,
+            M: Math.round(state.params.M)
+        });
+
+        AnimationManager.updateStatus(`再生中 ${Math.round(progress * 100)}%`);
+
+        if (progress < 1) {
+            AnimationManager.frameId = requestAnimationFrame((timestamp) => AnimationManager.tick(timestamp));
+            return;
+        }
+
+        AnimationManager.frameId = null;
+        ParameterManager.setDrawingState(AnimationManager.endState);
+        DrawingController.updateAndDraw();
+        AnimationManager.updateStatus('完了');
+    }
+
+    static getDurationMs() {
+        const seconds = ParameterManager.parseValue(DOM.controls.animation.duration.value);
+        return Math.max(0.5, seconds || 5) * 1000;
+    }
+
+    static interpolateState(start, end, progress) {
+        const params = {};
+        Object.keys(AppConfig.paramIds).forEach((key) => {
+            params[key] = AnimationManager.lerp(start.params[key], end.params[key], progress);
+        });
+
+        return {
+            params,
+            colors: {
+                inner: AnimationManager.interpolateHex(start.colors.inner, end.colors.inner, progress),
+                outer: AnimationManager.interpolateHex(start.colors.outer, end.colors.outer, progress),
+                line: AnimationManager.interpolateHex(start.colors.line, end.colors.line, progress),
+                lineWidth: AnimationManager.lerp(start.colors.lineWidth, end.colors.lineWidth, progress)
+            }
+        };
+    }
+
+    static interpolateHex(startHex, endHex, progress) {
+        const start = ColorManager.hexToRgb(startHex);
+        const end = ColorManager.hexToRgb(endHex);
+        return ColorManager.rgbToHex(start.map((value, index) => (
+            Math.round(AnimationManager.lerp(value, end[index], progress))
+        )));
+    }
+
+    static lerp(start, end, progress) {
+        return start + (end - start) * progress;
+    }
+
+    static updateStatus(extraText = '') {
+        const startText = AnimationManager.startState ? '設定済み' : '未設定';
+        const endText = AnimationManager.endState ? '設定済み' : '未設定';
+        DOM.controls.animation.status.textContent = `開始: ${startText} / 終了: ${endText}${extraText ? ` / ${extraText}` : ''}`;
+    }
+}
+
 class ZoomPanManager {
     static initialize(svg) {
         AppState.zoomScale = 1;
@@ -829,6 +999,7 @@ class EventManager {
         EventManager.setupParameterEvents();
         EventManager.setupColorEvents();
         EventManager.setupControlEvents();
+        EventManager.setupAnimationEvents();
         EventManager.setupZoomPanEvents();
         EventManager.setupDownloadEvents();
         EventManager.setupWindowEvents();
@@ -836,16 +1007,19 @@ class EventManager {
 
     static setupParameterEvents() {
         DOM.controls.randomizeParams.addEventListener('click', () => {
+            AnimationManager.stop();
             ParameterManager.setParameters(ParameterManager.generateRandomParameters());
             DrawingController.updateAndDraw();
         });
 
         DOM.controls.equalAB.addEventListener('click', () => {
+            AnimationManager.stop();
             ParameterManager.setParameter('b', DOM.params.a.slider.value);
             DrawingController.updateAndDraw();
         });
 
         DOM.controls.oppositeAB.addEventListener('click', () => {
+            AnimationManager.stop();
             ParameterManager.setParameter('b', -ParameterManager.parseValue(DOM.params.a.slider.value));
             DrawingController.updateAndDraw();
         });
@@ -856,12 +1030,20 @@ class EventManager {
 
     static setupColorEvents() {
         DOM.controls.randomizeColors.addEventListener('click', () => {
+            AnimationManager.stop();
             ColorManager.applyColorScheme(ColorManager.generateRandomColorScheme());
             const lineWidth = Number((Math.random() * 0.05 + 0.03).toFixed(2));
             DOM.colors.lineWidth.value = lineWidth;
             DOM.colors.lineWidthDisplay.value = lineWidth;
             DrawingController.updateAndDraw();
         });
+    }
+
+    static setupAnimationEvents() {
+        DOM.controls.animation.setStart.addEventListener('click', () => AnimationManager.setStart());
+        DOM.controls.animation.setEnd.addEventListener('click', () => AnimationManager.setEnd());
+        DOM.controls.animation.play.addEventListener('click', () => AnimationManager.play());
+        DOM.controls.animation.stop.addEventListener('click', () => AnimationManager.stop());
     }
 
     static setupControlEvents() {

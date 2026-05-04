@@ -337,6 +337,17 @@
             font-size: 14px;
         }
 
+        .viewer-formula {
+            grid-column: 1 / -1;
+            overflow-x: auto;
+            margin: 0;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: #ffffff;
+            font-size: 15px;
+        }
+
         @media (max-width: 640px) {
             main {
                 width: min(100% - 20px, 960px);
@@ -456,6 +467,14 @@
                 <div class="viewer-grid">
                     <section class="curve-viewer" data-curve-viewer="spiro">
                         <h3>スピログラフの基本形: 円の内側を転がる円</h3>
+                        <div class="viewer-formula">
+                            \[
+                            \begin{aligned}
+                            x(\theta) &= (R-r)\cos\theta + r\cos\left(\frac{R-r}{r}\theta\right) \\
+                            y(\theta) &= (R-r)\sin\theta - r\sin\left(\frac{R-r}{r}\theta\right)
+                            \end{aligned}
+                            \]
+                        </div>
                         <div class="curve-canvas" data-curve-canvas></div>
                         <div class="curve-controls">
                             <label class="curve-control">R <input type="range" data-param="R" min="5" max="30" step="1" value="13"><span class="curve-value" data-value="R"></span></label>
@@ -466,6 +485,14 @@
 
                     <section class="curve-viewer" data-curve-viewer="trochoid">
                         <h3>内トロコイド: 描画点の距離 \(d\) を変える</h3>
+                        <div class="viewer-formula">
+                            \[
+                            \begin{aligned}
+                            x(\theta) &= (R-r)\cos\theta + d\cos\left(\frac{R-r}{r}\theta\right) \\
+                            y(\theta) &= (R-r)\sin\theta - d\sin\left(\frac{R-r}{r}\theta\right)
+                            \end{aligned}
+                            \]
+                        </div>
                         <div class="curve-canvas" data-curve-canvas></div>
                         <div class="curve-controls">
                             <label class="curve-control">R <input type="range" data-param="R" min="5" max="30" step="1" value="13"><span class="curve-value" data-value="R"></span></label>
@@ -477,6 +504,12 @@
 
                     <section class="curve-viewer" data-curve-viewer="lissajous">
                         <h3>リサージュ曲線: 横と縦の周期を別々にする</h3>
+                        <div class="viewer-formula">
+                            \[
+                            x(\theta)=A\cos(a\theta), \qquad
+                            y(\theta)=B\sin(b\theta+\delta)
+                            \]
+                        </div>
                         <div class="curve-canvas" data-curve-canvas></div>
                         <div class="curve-controls">
                             <label class="curve-control">A <input type="range" data-param="A" min="1" max="8" step="0.5" value="5"><span class="curve-value" data-value="A"></span></label>
@@ -490,6 +523,16 @@
 
                     <section class="curve-viewer" data-curve-viewer="combined">
                         <h3>最終形: リサージュ化された内トロコイド</h3>
+                        <div class="viewer-formula">
+                            \[
+                            \begin{aligned}
+                            x(\theta) &= (R-r)\cos(a\theta)
+                            + \frac{r}{D}\cos\left(\frac{R-r}{r}\theta\right) \\
+                            y(\theta) &= (R-r)\sin(b\theta)
+                            - \frac{r}{D}\sin\left(\frac{R-r}{r}\theta\right)
+                            \end{aligned}
+                            \]
+                        </div>
                         <div class="curve-canvas" data-curve-canvas></div>
                         <div class="curve-controls">
                             <label class="curve-control">R <input type="range" data-param="R" min="5" max="30" step="1" value="9"><span class="curve-value" data-value="R"></span></label>
@@ -952,8 +995,8 @@
                     stroke = '#8b3f98';
                 } else {
                     points = makeCombined(params);
-                    stroke = '#53d86a';
-                    backgroundColor = '#100405';
+                    stroke = '#b4571b';
+                    backgroundColor = '#ffffff';
                 }
 
                 const svg = document.createElementNS(svgNS, 'svg');

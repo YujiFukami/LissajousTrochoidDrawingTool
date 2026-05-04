@@ -267,6 +267,76 @@
             font-weight: 700;
         }
 
+        .viewer-grid {
+            display: grid;
+            gap: 20px;
+            margin: 24px 0;
+        }
+
+        .curve-viewer {
+            display: grid;
+            grid-template-columns: minmax(280px, 1fr) minmax(260px, 0.9fr);
+            gap: 18px;
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fbfdfc;
+        }
+
+        .curve-viewer h3 {
+            grid-column: 1 / -1;
+            margin: 0;
+        }
+
+        .curve-canvas {
+            aspect-ratio: 1 / 1;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        .curve-canvas svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .curve-controls {
+            display: grid;
+            align-content: start;
+            gap: 12px;
+        }
+
+        .curve-control {
+            display: grid;
+            grid-template-columns: 54px 1fr 64px;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .curve-control input[type="range"] {
+            width: 100%;
+            accent-color: var(--green);
+        }
+
+        .curve-value {
+            padding: 2px 6px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: #ffffff;
+            text-align: right;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+        }
+
+        .curve-note {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
         @media (max-width: 640px) {
             main {
                 width: min(100% - 20px, 960px);
@@ -284,6 +354,10 @@
             }
 
             .lesson-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .curve-viewer {
                 grid-template-columns: 1fr;
             }
         }
@@ -308,10 +382,11 @@
                 <a href="#spirograph">1. スピログラフと内トロコイド</a>
                 <a href="#lissajous">2. リサージュ曲線へ拡張する考え方</a>
                 <a href="#formula">3. アプリで使っている計算式</a>
-                <a href="#parameters">4. 7つのパラメーターの意味</a>
-                <a href="#drawing">5. 点列を線で結ぶ描画方法</a>
-                <a href="#zoom-learning">6. ズームで観察する曲線の構造</a>
-                <a href="#animation">7. アニメーションの原理</a>
+                <a href="#interactive-basics">4. 基礎曲線を触って理解する</a>
+                <a href="#parameters">5. 7つのパラメーターの意味</a>
+                <a href="#drawing">6. 点列を線で結ぶ描画方法</a>
+                <a href="#zoom-learning">7. ズームで観察する曲線の構造</a>
+                <a href="#animation">8. アニメーションの原理</a>
             </nav>
 
             <section id="spirograph">
@@ -374,8 +449,64 @@
                 <p>\(x_0, y_0\) は表示位置を画面中央付近へ移動するための定数です。模様そのものの形は、主に \(R, r, D, a, b\) と、点を取る順番を決める \(N, M\) で決まります。</p>
             </section>
 
+            <section id="interactive-basics">
+                <h2>4. 基礎曲線を触って理解する</h2>
+                <p>ここでは、最終的な式をいきなり触る前に、部品となる曲線を個別に確認します。スライダーを動かすと図が再計算されるので、「どの値が何を変えているのか」を目で確認できます。</p>
+
+                <div class="viewer-grid">
+                    <section class="curve-viewer" data-curve-viewer="spiro">
+                        <h3>スピログラフの基本形: 円の内側を転がる円</h3>
+                        <div class="curve-canvas" data-curve-canvas></div>
+                        <div class="curve-controls">
+                            <label class="curve-control">R <input type="range" data-param="R" min="5" max="30" step="1" value="13"><span class="curve-value" data-value="R"></span></label>
+                            <label class="curve-control">r <input type="range" data-param="r" min="2" max="14" step="1" value="5"><span class="curve-value" data-value="r"></span></label>
+                            <p class="curve-note">\(R\) と \(r\) の比率が変わると、花びらの数や閉じ方が変わります。ここでは描画点を小円の円周上に置き、まず基本のスピログラフを見ます。</p>
+                        </div>
+                    </section>
+
+                    <section class="curve-viewer" data-curve-viewer="trochoid">
+                        <h3>内トロコイド: 描画点の距離 \(d\) を変える</h3>
+                        <div class="curve-canvas" data-curve-canvas></div>
+                        <div class="curve-controls">
+                            <label class="curve-control">R <input type="range" data-param="R" min="5" max="30" step="1" value="13"><span class="curve-value" data-value="R"></span></label>
+                            <label class="curve-control">r <input type="range" data-param="r" min="2" max="14" step="1" value="5"><span class="curve-value" data-value="r"></span></label>
+                            <label class="curve-control">d <input type="range" data-param="d" min="0.2" max="12" step="0.1" value="4.2"><span class="curve-value" data-value="d"></span></label>
+                            <p class="curve-note">\(d\) は小円の中心からペン先までの距離です。小さくすると丸く、大きくすると外へ張り出した形になります。アプリでは \(d=r/D\) と置き換えています。</p>
+                        </div>
+                    </section>
+
+                    <section class="curve-viewer" data-curve-viewer="lissajous">
+                        <h3>リサージュ曲線: 横と縦の周期を別々にする</h3>
+                        <div class="curve-canvas" data-curve-canvas></div>
+                        <div class="curve-controls">
+                            <label class="curve-control">A <input type="range" data-param="A" min="1" max="8" step="0.5" value="5"><span class="curve-value" data-value="A"></span></label>
+                            <label class="curve-control">B <input type="range" data-param="B" min="1" max="8" step="0.5" value="5"><span class="curve-value" data-value="B"></span></label>
+                            <label class="curve-control">a <input type="range" data-param="a" min="1" max="9" step="1" value="3"><span class="curve-value" data-value="a"></span></label>
+                            <label class="curve-control">b <input type="range" data-param="b" min="1" max="9" step="1" value="4"><span class="curve-value" data-value="b"></span></label>
+                            <label class="curve-control">δ <input type="range" data-param="delta" min="0" max="6.283" step="0.05" value="0"><span class="curve-value" data-value="delta"></span></label>
+                            <p class="curve-note">\(x=A\cos(a\theta)\), \(y=B\sin(b\theta+\delta)\) の形です。\(a\) と \(b\) は周期の比、\(\delta\) は位相差です。</p>
+                        </div>
+                    </section>
+
+                    <section class="curve-viewer" data-curve-viewer="combined">
+                        <h3>最終形: リサージュ化された内トロコイド</h3>
+                        <div class="curve-canvas" data-curve-canvas></div>
+                        <div class="curve-controls">
+                            <label class="curve-control">R <input type="range" data-param="R" min="5" max="30" step="1" value="9"><span class="curve-value" data-value="R"></span></label>
+                            <label class="curve-control">r <input type="range" data-param="r" min="2" max="14" step="1" value="4"><span class="curve-value" data-value="r"></span></label>
+                            <label class="curve-control">D <input type="range" data-param="D" min="0.4" max="6" step="0.01" value="0.71"><span class="curve-value" data-value="D"></span></label>
+                            <label class="curve-control">N <input type="range" data-param="N" min="1" max="41" step="1" value="21"><span class="curve-value" data-value="N"></span></label>
+                            <label class="curve-control">a <input type="range" data-param="a" min="-9" max="9" step="0.1" value="6.9"><span class="curve-value" data-value="a"></span></label>
+                            <label class="curve-control">b <input type="range" data-param="b" min="-9" max="9" step="0.1" value="-6.9"><span class="curve-value" data-value="b"></span></label>
+                            <label class="curve-control">M <input type="range" data-param="M" min="80" max="800" step="1" value="344"><span class="curve-value" data-value="M"></span></label>
+                            <p class="curve-note">最終アプリと同じ7パラメーターです。\(R,r,D\) がトロコイドの骨格、\(a,b\) がリサージュ化、\(N,M\) が点の取り方と線の結び方を決めます。</p>
+                        </div>
+                    </section>
+                </div>
+            </section>
+
             <section id="parameters">
-                <h2>4. 7つのパラメーターの意味</h2>
+                <h2>5. 7つのパラメーターの意味</h2>
                 <table>
                     <tbody>
                         <tr>
@@ -411,7 +542,7 @@
             </section>
 
             <section id="drawing">
-                <h2>5. 点列を線で結ぶ描画方法</h2>
+                <h2>6. 点列を線で結ぶ描画方法</h2>
                 <p>アプリでは、まず角度 \(\theta\) を離散的に作ります。具体的には、次の刻み幅で点を計算します。</p>
 
                 <div class="formula">
@@ -434,7 +565,7 @@
             </section>
 
             <section id="zoom-learning">
-                <h2>6. ズームで観察する曲線の構造</h2>
+                <h2>7. ズームで観察する曲線の構造</h2>
                 <p>数式だけを見ると、曲線は「1本の線」として理解しがちです。しかし実際の図形は、線が密集している部分、ほぼ平行に走っている部分、細かく交差している部分が重なってできています。そこで、下の図は記事内で直接ズームできるようにしています。</p>
                 <p>操作はアプリ本体と同じ考え方です。拡大しても数式や点の座標は変わりません。変わるのはSVGの表示範囲だけです。つまりズームは、曲線を再計算する機能ではなく、同じ点列のどの範囲を見るかを変える機能です。</p>
 
@@ -476,7 +607,7 @@
             </section>
 
             <section id="animation">
-                <h2>7. アニメーションの原理</h2>
+                <h2>8. アニメーションの原理</h2>
                 <p>アニメーション機能では、開始状態と終了状態を保存し、その間のパラメーターを線形補間しています。進捗率を \(t\) として、\(0 \leq t \leq 1\) とおくと、任意の数値パラメーター \(p\) は次のように変化します。</p>
 
                 <div class="formula">
@@ -686,6 +817,190 @@
             }
 
             document.querySelectorAll('.zoom-lesson').forEach(initializeZoomLesson);
+        })();
+    </script>
+    <script>
+        (() => {
+            const svgNS = 'http://www.w3.org/2000/svg';
+            const size = 800;
+            const marginRatio = 0.08;
+
+            function gcd(a, b) {
+                const absA = Math.abs(Math.round(a));
+                const absB = Math.abs(Math.round(b));
+                if (!absB) return absA;
+                return gcd(absB, absA % absB);
+            }
+
+            function lcm(a, b) {
+                return Math.abs(Math.round(a) * Math.round(b)) / gcd(a, b);
+            }
+
+            function getParams(viewer) {
+                const params = {};
+                viewer.querySelectorAll('[data-param]').forEach((input) => {
+                    params[input.dataset.param] = Number(input.value);
+                    const label = viewer.querySelector(`[data-value="${input.dataset.param}"]`);
+                    if (label) {
+                        label.textContent = formatValue(Number(input.value));
+                    }
+                });
+                return params;
+            }
+
+            function formatValue(value) {
+                return Number(value).toFixed(3).replace(/\.?0+$/, '');
+            }
+
+            function makeHypotrochoid(params, useCirclePoint) {
+                const R = Math.max(params.R, 2);
+                const r = Math.min(Math.max(params.r, 1), R - 0.5);
+                const d = useCirclePoint ? r : params.d;
+                const rotations = Number.isInteger(R) && Number.isInteger(r)
+                    ? Math.max(1, lcm(R, r) / R)
+                    : 6;
+                const count = 1400;
+                const points = [];
+
+                for (let i = 0; i <= count; i += 1) {
+                    const theta = (2 * Math.PI * rotations * i) / count;
+                    points.push({
+                        x: (R - r) * Math.cos(theta) + d * Math.cos(((R - r) / r) * theta),
+                        y: (R - r) * Math.sin(theta) - d * Math.sin(((R - r) / r) * theta)
+                    });
+                }
+
+                return points;
+            }
+
+            function makeLissajous(params) {
+                const points = [];
+                const count = 1400;
+
+                for (let i = 0; i <= count; i += 1) {
+                    const theta = (2 * Math.PI * i) / count;
+                    points.push({
+                        x: params.A * Math.cos(params.a * theta),
+                        y: params.B * Math.sin(params.b * theta + params.delta)
+                    });
+                }
+
+                return points;
+            }
+
+            function makeCombined(params) {
+                const R = Math.max(params.R, 2);
+                const r = Math.min(Math.max(params.r, 1), R - 0.5);
+                const distance = r / Math.max(params.D, 0.1);
+                const M = Math.max(10, Math.round(params.M));
+                const thetaStep = (2 * Math.PI * Math.round(params.N)) / M;
+                const rotationCount = Number.isInteger(R) && Number.isInteger(r)
+                    ? lcm(R, r) / R
+                    : 10;
+                const pointCount = Math.max(M, Math.round(M * rotationCount));
+                const points = [];
+
+                for (let i = 0; i <= pointCount + 1; i += 1) {
+                    const theta = thetaStep * i;
+                    points.push({
+                        x: (R - r) * Math.cos(params.a * theta) +
+                            distance * Math.cos(((R - r) / r) * theta),
+                        y: (R - r) * Math.sin(params.b * theta) -
+                            distance * Math.sin(((R - r) / r) * theta)
+                    });
+                }
+
+                return points;
+            }
+
+            function normalizePoints(points) {
+                const bounds = points.reduce((acc, point) => ({
+                    minX: Math.min(acc.minX, point.x),
+                    maxX: Math.max(acc.maxX, point.x),
+                    minY: Math.min(acc.minY, point.y),
+                    maxY: Math.max(acc.maxY, point.y)
+                }), { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity });
+                const rangeX = Math.max(bounds.maxX - bounds.minX, 1);
+                const rangeY = Math.max(bounds.maxY - bounds.minY, 1);
+                const scale = Math.min(
+                    (size * (1 - marginRatio * 2)) / rangeX,
+                    (size * (1 - marginRatio * 2)) / rangeY
+                );
+                const offsetX = size * marginRatio - bounds.minX * scale;
+                const offsetY = size * marginRatio - bounds.minY * scale;
+
+                return points
+                    .map((point) => `${point.x * scale + offsetX},${point.y * scale + offsetY}`)
+                    .join(' ');
+            }
+
+            function drawViewer(viewer) {
+                const type = viewer.dataset.curveViewer;
+                const params = getParams(viewer);
+                const canvas = viewer.querySelector('[data-curve-canvas]');
+                let points;
+                let stroke = '#087847';
+                let backgroundColor = '#ffffff';
+
+                if (type === 'spiro') {
+                    points = makeHypotrochoid(params, true);
+                } else if (type === 'trochoid') {
+                    points = makeHypotrochoid(params, false);
+                    stroke = '#0d5f8a';
+                } else if (type === 'lissajous') {
+                    points = makeLissajous(params);
+                    stroke = '#8b3f98';
+                } else {
+                    points = makeCombined(params);
+                    stroke = '#53d86a';
+                    backgroundColor = '#100405';
+                }
+
+                const svg = document.createElementNS(svgNS, 'svg');
+                svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+                svg.setAttribute('role', 'img');
+                svg.setAttribute('aria-label', 'パラメーター変更で形が変わる曲線ビューア');
+
+                const background = document.createElementNS(svgNS, 'rect');
+                background.setAttribute('width', size);
+                background.setAttribute('height', size);
+                background.setAttribute('fill', backgroundColor);
+
+                const axisColor = backgroundColor === '#ffffff' ? '#dbe4df' : '#29483a';
+                const axisX = document.createElementNS(svgNS, 'line');
+                axisX.setAttribute('x1', 0);
+                axisX.setAttribute('x2', size);
+                axisX.setAttribute('y1', size / 2);
+                axisX.setAttribute('y2', size / 2);
+                axisX.setAttribute('stroke', axisColor);
+                axisX.setAttribute('stroke-width', 1);
+
+                const axisY = document.createElementNS(svgNS, 'line');
+                axisY.setAttribute('x1', size / 2);
+                axisY.setAttribute('x2', size / 2);
+                axisY.setAttribute('y1', 0);
+                axisY.setAttribute('y2', size);
+                axisY.setAttribute('stroke', axisColor);
+                axisY.setAttribute('stroke-width', 1);
+
+                const curve = document.createElementNS(svgNS, 'polyline');
+                curve.setAttribute('points', normalizePoints(points));
+                curve.setAttribute('fill', 'none');
+                curve.setAttribute('stroke', stroke);
+                curve.setAttribute('stroke-width', type === 'combined' ? 0.8 : 1.35);
+                curve.setAttribute('vector-effect', 'non-scaling-stroke');
+                curve.setAttribute('opacity', 0.9);
+
+                svg.append(background, axisX, axisY, curve);
+                canvas.replaceChildren(svg);
+            }
+
+            document.querySelectorAll('[data-curve-viewer]').forEach((viewer) => {
+                viewer.querySelectorAll('[data-param]').forEach((input) => {
+                    input.addEventListener('input', () => drawViewer(viewer));
+                });
+                drawViewer(viewer);
+            });
         })();
     </script>
 </body>

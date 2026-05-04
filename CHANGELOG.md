@@ -1,0 +1,40 @@
+# Changelog
+
+## 1.1.0 - 2026-05-05
+
+- Added a dedicated version information page opened from the main UI.
+- Added versioning rules and release checklist.
+- Improved responsive split layout so the drawing area remains visible and the control panel scrolls independently.
+- Added parameter animation playback between saved start and end states.
+- Added SEO metadata, canonical URL, OGP, Twitter card, JSON-LD structured data, robots.txt, and sitemap.xml.
+- Added Google Search Console verification meta tag.
+- Added favicon and app icon.
+- Added SOFTEX-CELWARE logo and homepage link.
+- Added URL-based drawing state restoration and share URLs.
+- Improved random color themes and random parameter generation.
+- Improved parameter text contrast over light and dark backgrounds.
+- Replaced Express dependency with a Node.js standard-library static server.
+- Added GitHub push helper batch file.
+
+## 1.0.9 - 2025-07-01
+
+- Added zoom and pan support for SVG drawings.
+- Added mouse wheel zoom, drag pan, touch pan, pinch zoom, and double-tap reset.
+- Added zoom control buttons and zoom percentage display.
+- Refactored the drawing logic into feature-focused classes.
+- Improved SVG / PNG / JPG download behavior.
+
+## 1.0.8 - 2025-07-01
+
+- Refactored the original JavaScript into clearer application modules.
+- Improved parameter handling and rendering flow.
+- Removed the separate point-count UI and moved point count calculation into the renderer.
+
+## 1.0.7 and earlier
+
+- Initial Lissajous x Trochoid drawing tool.
+- Basic parameter sliders.
+- Color controls.
+- SVG drawing.
+- Image export.
+- X sharing.

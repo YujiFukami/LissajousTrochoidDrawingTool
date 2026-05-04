@@ -44,6 +44,10 @@ http://localhost:3000/
 https://lissajoustrochoiddrawingtool.onrender.com/Top?R=9&r=4&D=0.71&N=21&a=6.911&b=-6.911&M=344&inner=ffffff&outer=ffffff&line=000000&lw=0.05&print=1
 ```
 
+## 数学的原理の記事
+
+リサージュ曲線と内トロコイドを組み合わせた計算原理は [Article.html](Article.html) にまとめています。
+
 ## アニメーション
 
 1. 図形を作り、`開始に設定` を押します。

@@ -296,6 +296,10 @@
             overflow: hidden;
         }
 
+        .curve-canvas.explain-generators svg {
+            overflow: visible;
+        }
+
         .curve-canvas svg {
             display: block;
             width: 100%;
@@ -386,6 +390,8 @@
                     <li><a href="http://blog.livedoor.jp/aero_iki-jibundakemacro/archives/31425121.html">一般化スピログラフ バージョン2</a></li>
                     <li><a href="http://blog.livedoor.jp/aero_iki-jibundakemacro/archives/29656575.html">関連する元記事</a></li>
                     <li><a href="https://wakara.co.jp/mathlog/20201028">Excelを使ったアートの世界～スピログラフ編～</a></li>
+                    <li><a href="https://mathworld.wolfram.com/Hypocycloid.html">Wolfram MathWorld: Hypocycloid</a></li>
+                    <li><a href="https://mathworld.wolfram.com/Hypotrochoid.html">Wolfram MathWorld: Hypotrochoid</a></li>
                 </ul>
             </div>
 
@@ -466,7 +472,7 @@
 
                 <div class="viewer-grid">
                     <section class="curve-viewer" data-curve-viewer="spiro">
-                        <h3>スピログラフの基本形: 円の内側を転がる円</h3>
+                        <h3>ハイポサイクロイド: 小円の円周上の点を追う</h3>
                         <div class="viewer-formula">
                             \[
                             \begin{aligned}
@@ -475,11 +481,11 @@
                             \end{aligned}
                             \]
                         </div>
-                        <div class="curve-canvas" data-curve-canvas></div>
+                        <div class="curve-canvas explain-generators" data-curve-canvas></div>
                         <div class="curve-controls">
                             <label class="curve-control">R <input type="range" data-param="R" min="5" max="30" step="1" value="13"><span class="curve-value" data-value="R"></span></label>
                             <label class="curve-control">r <input type="range" data-param="r" min="2" max="14" step="1" value="5"><span class="curve-value" data-value="r"></span></label>
-                            <p class="curve-note">\(R\) と \(r\) の比率が変わると、花びらの数や閉じ方が変わります。ここでは描画点を小円の円周上に置き、まず基本のスピログラフを見ます。</p>
+                            <p class="curve-note">小円の円周上の点を追うので、正確にはハイポサイクロイドです。薄い円が外側の定円、青い円が開始位置の内側の転がる円です。</p>
                         </div>
                     </section>
 
@@ -493,12 +499,12 @@
                             \end{aligned}
                             \]
                         </div>
-                        <div class="curve-canvas" data-curve-canvas></div>
+                        <div class="curve-canvas explain-generators" data-curve-canvas></div>
                         <div class="curve-controls">
                             <label class="curve-control">R <input type="range" data-param="R" min="5" max="30" step="1" value="13"><span class="curve-value" data-value="R"></span></label>
                             <label class="curve-control">r <input type="range" data-param="r" min="2" max="14" step="1" value="5"><span class="curve-value" data-value="r"></span></label>
                             <label class="curve-control">d <input type="range" data-param="d" min="0.2" max="12" step="0.1" value="4.2"><span class="curve-value" data-value="d"></span></label>
-                            <p class="curve-note">\(d\) は小円の中心からペン先までの距離です。小さくすると丸く、大きくすると外へ張り出した形になります。アプリでは \(d=r/D\) と置き換えています。</p>
+                            <p class="curve-note">\(d\) は小円の中心からペン先までの距離です。橙色の点が開始位置の描画点です。\(d=r\) のときはハイポサイクロイドになり、それ以外が内トロコイドです。</p>
                         </div>
                     </section>
 
@@ -956,7 +962,13 @@
                 return points;
             }
 
-            function normalizePoints(points) {
+            function pointsToPolyline(points, transform) {
+                return points
+                    .map((point) => `${transform.mapX(point.x)},${transform.mapY(point.y)}`)
+                    .join(' ');
+            }
+
+            function calculateTransform(points) {
                 const bounds = points.reduce((acc, point) => ({
                     minX: Math.min(acc.minX, point.x),
                     maxX: Math.max(acc.maxX, point.x),
@@ -972,9 +984,62 @@
                 const offsetX = size * marginRatio - bounds.minX * scale;
                 const offsetY = size * marginRatio - bounds.minY * scale;
 
-                return points
-                    .map((point) => `${point.x * scale + offsetX},${point.y * scale + offsetY}`)
-                    .join(' ');
+                return {
+                    mapX: (value) => value * scale + offsetX,
+                    mapY: (value) => value * scale + offsetY,
+                    scale
+                };
+            }
+
+            function addGeneratorCircles(svg, params, transform, useCirclePoint) {
+                const R = Math.max(params.R, 2);
+                const r = Math.min(Math.max(params.r, 1), R - 0.5);
+                const d = useCirclePoint ? r : params.d;
+                const outer = document.createElementNS(svgNS, 'circle');
+                const inner = document.createElementNS(svgNS, 'circle');
+                const center = document.createElementNS(svgNS, 'circle');
+                const point = document.createElementNS(svgNS, 'circle');
+                const radiusLine = document.createElementNS(svgNS, 'line');
+                const innerCenterX = R - r;
+                const innerCenterY = 0;
+                const tracePointX = innerCenterX + d;
+                const tracePointY = 0;
+
+                outer.setAttribute('cx', transform.mapX(0));
+                outer.setAttribute('cy', transform.mapY(0));
+                outer.setAttribute('r', R * transform.scale);
+                outer.setAttribute('fill', 'none');
+                outer.setAttribute('stroke', '#98a9a0');
+                outer.setAttribute('stroke-width', 1.4);
+                outer.setAttribute('stroke-dasharray', '8 8');
+
+                inner.setAttribute('cx', transform.mapX(innerCenterX));
+                inner.setAttribute('cy', transform.mapY(innerCenterY));
+                inner.setAttribute('r', r * transform.scale);
+                inner.setAttribute('fill', 'rgba(13, 95, 138, 0.08)');
+                inner.setAttribute('stroke', '#0d5f8a');
+                inner.setAttribute('stroke-width', 1.8);
+
+                radiusLine.setAttribute('x1', transform.mapX(innerCenterX));
+                radiusLine.setAttribute('y1', transform.mapY(innerCenterY));
+                radiusLine.setAttribute('x2', transform.mapX(tracePointX));
+                radiusLine.setAttribute('y2', transform.mapY(tracePointY));
+                radiusLine.setAttribute('stroke', '#b4571b');
+                radiusLine.setAttribute('stroke-width', 1.8);
+
+                center.setAttribute('cx', transform.mapX(innerCenterX));
+                center.setAttribute('cy', transform.mapY(innerCenterY));
+                center.setAttribute('r', 4);
+                center.setAttribute('fill', '#0d5f8a');
+
+                point.setAttribute('cx', transform.mapX(tracePointX));
+                point.setAttribute('cy', transform.mapY(tracePointY));
+                point.setAttribute('r', 6);
+                point.setAttribute('fill', '#b4571b');
+                point.setAttribute('stroke', '#ffffff');
+                point.setAttribute('stroke-width', 2);
+
+                svg.append(outer, inner, radiusLine, center, point);
             }
 
             function drawViewer(viewer) {
@@ -998,6 +1063,16 @@
                     stroke = '#b4571b';
                     backgroundColor = '#ffffff';
                 }
+
+                const transformPoints = [...points];
+                if (type === 'spiro' || type === 'trochoid') {
+                    const R = Math.max(params.R, 2);
+                    transformPoints.push(
+                        { x: -R, y: -R },
+                        { x: R, y: R }
+                    );
+                }
+                const transform = calculateTransform(transformPoints);
 
                 const svg = document.createElementNS(svgNS, 'svg');
                 svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
@@ -1027,7 +1102,7 @@
                 axisY.setAttribute('stroke-width', 1);
 
                 const curve = document.createElementNS(svgNS, 'polyline');
-                curve.setAttribute('points', normalizePoints(points));
+                curve.setAttribute('points', pointsToPolyline(points, transform));
                 curve.setAttribute('fill', 'none');
                 curve.setAttribute('stroke', stroke);
                 curve.setAttribute('stroke-width', type === 'combined' ? 0.8 : 1.35);
@@ -1035,6 +1110,9 @@
                 curve.setAttribute('opacity', 0.9);
 
                 svg.append(background, axisX, axisY, curve);
+                if (type === 'spiro' || type === 'trochoid') {
+                    addGeneratorCircles(svg, params, transform, type === 'spiro');
+                }
                 canvas.replaceChildren(svg);
             }
 

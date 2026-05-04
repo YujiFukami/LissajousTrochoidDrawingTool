@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 - 2026-05-05
+
+- Increased maximum zoom from 1000% to 10000%.
+- Improved zoom button scaling so high magnification can be reached with fewer clicks.
+- Preserved the current zoom and pan position when parameters, colors, line width, and animation frames redraw the SVG.
+- Added animation restore buttons for saved start and end states.
+- Added an animation progress slider for scrubbing intermediate positions.
+- Updated version metadata and release notes for the new animation and zoom workflow.
+
 ## 1.1.0 - 2026-05-05
 
 - Added a dedicated version information page opened from the main UI.

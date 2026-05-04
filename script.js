@@ -1,6 +1,6 @@
 const AppConfig = {
     appName: '曼荼羅エクストリーム',
-    version: '1.1.0',
+    version: '1.2.0',
     shareUrl: 'https://lissajoustrochoiddrawingtool.onrender.com/Top',
     developerUrl: 'https://www.softex-celware.com/',
     authorHandle: '@aero_iki',
@@ -38,7 +38,7 @@ const AppConfig = {
     },
     zoom: {
         minScale: 0.1,
-        maxScale: 10,
+        maxScale: 100,
         zoomStep: 0.1,
         doubleTapMs: 500
     }
@@ -95,9 +95,12 @@ const DOM = {
             animation: {
                 setStart: document.getElementById('set-animation-start'),
                 setEnd: document.getElementById('set-animation-end'),
+                restoreStart: document.getElementById('restore-animation-start'),
+                restoreEnd: document.getElementById('restore-animation-end'),
                 duration: document.getElementById('animation-duration'),
                 play: document.getElementById('play-animation'),
                 stop: document.getElementById('stop-animation'),
+                progress: document.getElementById('animation-progress'),
                 status: document.getElementById('animation-status')
             },
             downloads: {
@@ -135,9 +138,12 @@ const DOM = {
             this.controls.tweet,
             this.controls.animation.setStart,
             this.controls.animation.setEnd,
+            this.controls.animation.restoreStart,
+            this.controls.animation.restoreEnd,
             this.controls.animation.duration,
             this.controls.animation.play,
             this.controls.animation.stop,
+            this.controls.animation.progress,
             this.controls.animation.status,
             this.controls.downloads.svg,
             this.controls.downloads.jpg,
@@ -581,7 +587,9 @@ class UrlStateManager {
 }
 
 class SVGRenderer {
-    static draw(params) {
+    static draw(params, options = {}) {
+        const previousZoom = ZoomPanManager.captureState();
+        const shouldPreserveView = options.preserveView !== false && Boolean(previousZoom);
         const points = MathUtils.calculateLissajousTrochoid(
             params.R,
             params.r,
@@ -603,7 +611,10 @@ class SVGRenderer {
         }
 
         DOM.svgContainer.replaceChildren(svg);
-        ZoomPanManager.initialize(svg);
+        ZoomPanManager.initialize(svg, {
+            preserveView: shouldPreserveView,
+            previousZoom
+        });
     }
 
     static calculateBounds(points) {
@@ -725,17 +736,44 @@ class AnimationManager {
     static endState = null;
     static frameId = null;
     static startedAt = 0;
+    static progress = 0;
 
     static setStart() {
         AnimationManager.stop(false);
         AnimationManager.startState = ParameterManager.getCurrentDrawingState();
+        AnimationManager.progress = 0;
+        AnimationManager.updateProgressControl();
         AnimationManager.updateStatus();
     }
 
     static setEnd() {
         AnimationManager.stop(false);
         AnimationManager.endState = ParameterManager.getCurrentDrawingState();
+        AnimationManager.progress = 1;
+        AnimationManager.updateProgressControl();
         AnimationManager.updateStatus();
+    }
+
+    static restoreStart() {
+        AnimationManager.restoreState(AnimationManager.startState, 0, '開始状態に戻しました');
+    }
+
+    static restoreEnd() {
+        AnimationManager.restoreState(AnimationManager.endState, 1, '終了状態に戻しました');
+    }
+
+    static restoreState(state, progress, message) {
+        if (!state) {
+            AnimationManager.updateStatus('状態が未設定です');
+            return;
+        }
+
+        AnimationManager.stop(false);
+        AnimationManager.progress = progress;
+        ParameterManager.setDrawingState(state);
+        DrawingController.updateAndDraw();
+        AnimationManager.updateProgressControl();
+        AnimationManager.updateStatus(message);
     }
 
     static play() {
@@ -745,8 +783,11 @@ class AnimationManager {
         }
 
         AnimationManager.stop(false);
-        AnimationManager.startedAt = performance.now();
-        AnimationManager.tick(AnimationManager.startedAt);
+        if (AnimationManager.progress >= 1) {
+            AnimationManager.progress = 0;
+        }
+        AnimationManager.startedAt = performance.now() - (AnimationManager.getDurationMs() * AnimationManager.progress);
+        AnimationManager.tick(performance.now());
     }
 
     static stop(updateStatus = true) {
@@ -762,6 +803,38 @@ class AnimationManager {
     static tick(now) {
         const duration = AnimationManager.getDurationMs();
         const progress = Math.min((now - AnimationManager.startedAt) / duration, 1);
+
+        AnimationManager.applyProgress(progress, `再生中 ${Math.round(progress * 100)}%`);
+
+        if (progress < 1) {
+            AnimationManager.frameId = requestAnimationFrame((timestamp) => AnimationManager.tick(timestamp));
+            return;
+        }
+
+        AnimationManager.frameId = null;
+        AnimationManager.progress = 1;
+        ParameterManager.setDrawingState(AnimationManager.endState);
+        SVGRenderer.draw(ParameterManager.getCurrentParameters(), { preserveView: true });
+        UrlStateManager.updateBrowserUrl();
+        AnimationManager.updateProgressControl();
+        AnimationManager.updateStatus('完了');
+    }
+
+    static scrub(value) {
+        if (!AnimationManager.startState || !AnimationManager.endState) {
+            AnimationManager.updateStatus('開始と終了を設定してください');
+            AnimationManager.updateProgressControl();
+            return;
+        }
+
+        AnimationManager.stop(false);
+        const progress = Math.max(0, Math.min(1, Number(value) / 100));
+        AnimationManager.applyProgress(progress, `位置 ${Math.round(progress * 100)}%`);
+        UrlStateManager.updateBrowserUrl();
+    }
+
+    static applyProgress(progress, statusText = '') {
+        AnimationManager.progress = progress;
         const state = AnimationManager.interpolateState(
             AnimationManager.startState,
             AnimationManager.endState,
@@ -772,19 +845,9 @@ class AnimationManager {
         SVGRenderer.draw({
             ...state.params,
             M: Math.round(state.params.M)
-        });
-
-        AnimationManager.updateStatus(`再生中 ${Math.round(progress * 100)}%`);
-
-        if (progress < 1) {
-            AnimationManager.frameId = requestAnimationFrame((timestamp) => AnimationManager.tick(timestamp));
-            return;
-        }
-
-        AnimationManager.frameId = null;
-        ParameterManager.setDrawingState(AnimationManager.endState);
-        DrawingController.updateAndDraw();
-        AnimationManager.updateStatus('完了');
+        }, { preserveView: true });
+        AnimationManager.updateProgressControl();
+        AnimationManager.updateStatus(statusText);
     }
 
     static getDurationMs() {
@@ -826,16 +889,49 @@ class AnimationManager {
         const endText = AnimationManager.endState ? '設定済み' : '未設定';
         DOM.controls.animation.status.textContent = `開始: ${startText} / 終了: ${endText}${extraText ? ` / ${extraText}` : ''}`;
     }
+
+    static updateProgressControl() {
+        DOM.controls.animation.progress.value = Math.round(AnimationManager.progress * 100);
+    }
 }
 
 class ZoomPanManager {
-    static initialize(svg) {
+    static captureState() {
+        const svg = document.getElementById('lissajous-svg');
+        if (!svg) return null;
+
+        return {
+            zoomScale: AppState.zoomScale,
+            viewBox: { ...AppState.viewBox }
+        };
+    }
+
+    static initialize(svg, options = {}) {
+        const width = Number(svg.getAttribute('width'));
+        const height = Number(svg.getAttribute('height'));
+
+        if (options.preserveView && options.previousZoom) {
+            AppState.zoomScale = Math.max(
+                AppConfig.zoom.minScale,
+                Math.min(AppConfig.zoom.maxScale, options.previousZoom.zoomScale)
+            );
+            AppState.viewBox = {
+                x: options.previousZoom.viewBox.x,
+                y: options.previousZoom.viewBox.y,
+                width,
+                height
+            };
+            ZoomPanManager.updateSVGViewBox();
+            ZoomPanManager.updateZoomLabel();
+            return;
+        }
+
         AppState.zoomScale = 1;
         AppState.viewBox = {
             x: 0,
             y: 0,
-            width: Number(svg.getAttribute('width')),
-            height: Number(svg.getAttribute('height'))
+            width,
+            height
         };
         ZoomPanManager.updateSVGViewBox();
         ZoomPanManager.updateZoomLabel();
@@ -1042,8 +1138,11 @@ class EventManager {
     static setupAnimationEvents() {
         DOM.controls.animation.setStart.addEventListener('click', () => AnimationManager.setStart());
         DOM.controls.animation.setEnd.addEventListener('click', () => AnimationManager.setEnd());
+        DOM.controls.animation.restoreStart.addEventListener('click', () => AnimationManager.restoreStart());
+        DOM.controls.animation.restoreEnd.addEventListener('click', () => AnimationManager.restoreEnd());
         DOM.controls.animation.play.addEventListener('click', () => AnimationManager.play());
         DOM.controls.animation.stop.addEventListener('click', () => AnimationManager.stop());
+        DOM.controls.animation.progress.addEventListener('input', (event) => AnimationManager.scrub(event.target.value));
     }
 
     static setupControlEvents() {
@@ -1057,11 +1156,17 @@ class EventManager {
 
     static setupZoomPanEvents() {
         DOM.zoom.in.addEventListener('click', () => {
-            ZoomPanManager.setZoom(AppState.zoomScale + AppConfig.zoom.zoomStep);
+            const nextScale = AppState.zoomScale < 1
+                ? AppState.zoomScale + AppConfig.zoom.zoomStep
+                : AppState.zoomScale * 1.25;
+            ZoomPanManager.setZoom(nextScale);
         });
 
         DOM.zoom.out.addEventListener('click', () => {
-            ZoomPanManager.setZoom(AppState.zoomScale - AppConfig.zoom.zoomStep);
+            const nextScale = AppState.zoomScale <= 1
+                ? AppState.zoomScale - AppConfig.zoom.zoomStep
+                : AppState.zoomScale / 1.25;
+            ZoomPanManager.setZoom(nextScale);
         });
 
         DOM.zoom.reset.addEventListener('click', () => ZoomPanManager.reset());

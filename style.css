@@ -277,6 +277,22 @@ body {
     text-align: right;
 }
 
+.animation-progress-row {
+    display: grid;
+    grid-template-columns: auto minmax(160px, 1fr);
+    align-items: center;
+    gap: 10px;
+    margin-top: 9px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.animation-progress-row input {
+    width: 100%;
+    accent-color: var(--green);
+}
+
 .animation-status {
     margin-top: 7px;
     color: var(--muted);

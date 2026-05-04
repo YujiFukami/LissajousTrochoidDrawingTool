@@ -57,7 +57,7 @@
 <body>
     <main class="center-wrapper">
         <section class="title-canvas" aria-label="描画エリア">
-            <h1 class="title">曼荼羅エクストリーム ver1.1.0</h1>
+            <h1 class="title">曼荼羅エクストリーム ver1.2.0</h1>
 
             <div id="svgContainer" class="drawing-container"></div>
 
@@ -139,6 +139,8 @@
                 <div class="animation-controls">
                     <button class="common-button" id="set-animation-start" type="button" title="現在の設定を開始状態として保存">開始に設定</button>
                     <button class="common-button" id="set-animation-end" type="button" title="現在の設定を終了状態として保存">終了に設定</button>
+                    <button class="common-button" id="restore-animation-start" type="button" title="保存した開始状態を現在の設定へ反映">開始へ戻す</button>
+                    <button class="common-button" id="restore-animation-end" type="button" title="保存した終了状態を現在の設定へ反映">終了へ戻す</button>
                     <label class="duration-control" for="animation-duration">
                         <span>時間</span>
                         <input type="number" id="animation-duration" min="0.5" max="60" step="0.5" value="5">
@@ -147,6 +149,10 @@
                     <button class="common-button" id="play-animation" type="button" title="開始状態から終了状態へ再生">再生</button>
                     <button class="common-button" id="stop-animation" type="button" title="アニメーションを停止">停止</button>
                 </div>
+                <label class="animation-progress-row" for="animation-progress">
+                    <span>位置</span>
+                    <input type="range" id="animation-progress" min="0" max="100" step="1" value="0">
+                </label>
                 <div class="animation-status" id="animation-status">開始: 未設定 / 終了: 未設定</div>
             </section>
 

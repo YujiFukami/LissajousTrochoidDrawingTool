@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 - 2026-05-06
+
+- Added `Learning.html` as a 7-parameter linked learning view.
+- Added simultaneous views for the hypocycloid, hypotrochoid, Lissajous curve, N/M connection, and final combined curve.
+- Added generator-circle overlays to the learning views for the hypocycloid and hypotrochoid.
+- Linked the learning view from the main drawing page and mathematical principle article.
+- Improved the learning view layout so the six boxes fit better in one landscape desktop screen.
+- Updated article defaults, sitemap entries, and version documentation.
+
 ## 1.2.0 - 2026-05-05
 
 - Increased maximum zoom from 1000% to 10000%.

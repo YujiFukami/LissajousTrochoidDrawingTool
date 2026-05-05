@@ -47,6 +47,7 @@ https://lissajoustrochoiddrawingtool.onrender.com/Top?R=9&r=4&D=0.71&N=21&a=6.91
 ## 数学的原理の記事
 
 リサージュ曲線と内トロコイドを組み合わせた計算原理は [Article.html](Article.html) にまとめています。
+7つのパラメーターが各基礎曲線にどう効くかを同時確認する連動ビューは [Learning.html](Learning.html) です。
 
 ## アニメーション
 

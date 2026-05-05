@@ -1,6 +1,6 @@
 const AppConfig = {
     appName: '曼荼羅エクストリーム',
-    version: '1.3.1',
+    version: '1.3.2',
     shareUrl: 'https://lissajoustrochoiddrawingtool.onrender.com/Top',
     developerUrl: 'https://www.softex-celware.com/',
     authorHandle: '@aero_iki',

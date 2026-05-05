@@ -77,6 +77,21 @@
             white-space: nowrap;
         }
 
+        .link-button.primary {
+            border-color: var(--green);
+            background: var(--green);
+            color: #ffffff;
+        }
+
+        .link-button.primary:hover {
+            background: var(--green-dark);
+        }
+
+        button.link-button {
+            cursor: pointer;
+            font-family: inherit;
+        }
+
         .workspace {
             display: grid;
             grid-template-columns: 320px minmax(0, 1fr);
@@ -435,6 +450,7 @@
         <header>
             <h1>7パラメーター連動ビュー</h1>
             <nav class="actions" aria-label="ページ移動">
+                <button class="link-button primary" type="button" id="applyToDrawing">作図画面に反映</button>
                 <a class="link-button" href="Top.html">作図画面へ戻る</a>
                 <a class="link-button" href="Article.html">原理の解説へ戻る</a>
             </nav>
@@ -592,6 +608,23 @@
                 const value = Math.round(motionState[key].progress * 1000) / 10;
                 controlsNode.querySelector('[data-motion-progress]').value = String(value);
                 controlsNode.querySelector('[data-motion-value]').textContent = `${format(value)}%`;
+            }
+
+            function buildDrawingUrl(params) {
+                const url = new URL('Top.html', window.location.href);
+                Object.entries(params).forEach(([key, value]) => {
+                    url.searchParams.set(key, format(value));
+                });
+                url.searchParams.set('inner', 'ffffff');
+                url.searchParams.set('outer', 'ffffff');
+                url.searchParams.set('line', 'b4571b');
+                url.searchParams.set('lw', '0.05');
+                url.searchParams.set('print', '1');
+                return url.toString();
+            }
+
+            function applyToDrawingPage() {
+                window.location.href = buildDrawingUrl(getParams());
             }
 
             function hypotrochoid(params, circlePoint) {
@@ -878,6 +911,7 @@
             }
 
             Object.values(controls).forEach((input) => input.addEventListener('input', render));
+            document.getElementById('applyToDrawing').addEventListener('click', applyToDrawingPage);
             render();
         })();
     </script>

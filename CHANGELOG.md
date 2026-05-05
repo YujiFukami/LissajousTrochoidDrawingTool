@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2 - 2026-05-06
+
+- Added an "apply to drawing page" button to `Learning.html`.
+- Converted the linked learning view's current seven parameters into `Top.html` URL parameters.
+- Included white background, orange line, line width, and printed-parameter settings in the generated drawing URL.
+
 ## 1.3.1 - 2026-05-06
 
 - Added rolling-circle position sliders to the hypocycloid and hypotrochoid views in `Article.html` and `Learning.html`.

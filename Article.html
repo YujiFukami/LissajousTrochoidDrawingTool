@@ -122,6 +122,33 @@
             font-weight: 700;
         }
 
+        .page-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0 20px;
+        }
+
+        .home-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 36px;
+            padding: 7px 12px;
+            border: 1px solid rgba(8, 120, 71, 0.3);
+            border-radius: 6px;
+            background: #ffffff;
+            color: var(--green-dark);
+            font-weight: 700;
+            line-height: 1;
+            text-decoration: none;
+        }
+
+        .home-link:hover {
+            background: #eff8f3;
+            border-color: var(--green);
+        }
+
         .note,
         .source-box {
             margin: 22px 0;
@@ -393,6 +420,9 @@
     <main>
         <article>
             <h1>曼荼羅エクストリームの数学的原理</h1>
+            <div class="page-actions">
+                <a class="home-link" href="Top.html">作図画面へ戻る</a>
+            </div>
             <p class="lead">リサージュ曲線の周期性と、内トロコイドの回転運動を組み合わせることで、7つの数値パラメーターから複雑な幾何学模様を描画します。</p>
 
             <div class="source-box">

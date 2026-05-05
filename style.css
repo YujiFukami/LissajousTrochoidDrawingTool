@@ -344,20 +344,30 @@ input[type="color"] {
     line-height: 1;
 }
 
-.twitter-link-button {
+.twitter-link-button,
+.version-link-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 7px 11px;
+    border: 1px solid rgba(7, 91, 56, 0.28);
+    border-radius: 6px;
+    background: #fff;
     color: var(--green-dark);
     font-size: 15px;
     font-weight: 700;
+    line-height: 1;
     text-decoration: none;
     white-space: nowrap;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-.version-link-button {
-    color: var(--green-dark);
-    font-size: 15px;
-    font-weight: 700;
-    text-decoration: none;
-    white-space: nowrap;
+.twitter-link-button:hover,
+.version-link-button:hover {
+    transform: translateY(-1px);
+    border-color: var(--green);
+    background: #eff8f3;
 }
 
 .developer-logo-link {

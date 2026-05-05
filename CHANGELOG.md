@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 - 2026-05-06
+
+- Added rolling-circle position sliders to the hypocycloid and hypotrochoid views in `Article.html` and `Learning.html`.
+- Added play and stop controls so learners can watch the inner circle roll until the curve closes.
+- Kept the full trajectory visible while animating the current inner circle, center point, trace point, and radius line.
+
 ## 1.3.0 - 2026-05-06
 
 - Added `Learning.html` as a 7-parameter linked learning view.

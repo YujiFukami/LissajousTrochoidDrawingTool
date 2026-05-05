@@ -154,7 +154,7 @@
 
         .view-card {
             display: grid;
-            grid-template-rows: auto minmax(0, 1fr) auto;
+            grid-template-rows: auto minmax(0, 1fr) auto auto;
             min-height: 0;
             border: 1px solid var(--line);
             border-radius: 8px;
@@ -210,6 +210,53 @@
             display: block;
             width: 100%;
             height: 100%;
+        }
+
+        .motion-controls {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            align-items: center;
+            gap: 8px;
+            margin: 7px 12px 0;
+        }
+
+        .motion-controls label {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) 44px;
+            align-items: center;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .motion-controls input[type="range"] {
+            width: 100%;
+            accent-color: var(--blue);
+        }
+
+        .motion-value {
+            color: var(--text);
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+            text-align: right;
+        }
+
+        .motion-button {
+            min-height: 28px;
+            padding: 5px 9px;
+            border: 1px solid rgba(8, 120, 71, 0.3);
+            border-radius: 6px;
+            background: #ffffff;
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .motion-button:hover {
+            background: #eff8f3;
+            border-color: var(--green);
         }
 
         .caption {
@@ -357,6 +404,23 @@
                 margin: 0 10px;
             }
 
+            .motion-controls {
+                gap: 6px;
+                margin: 5px 10px 0;
+            }
+
+            .motion-controls label {
+                grid-template-columns: auto minmax(0, 1fr) 38px;
+                gap: 5px;
+                font-size: 11px;
+            }
+
+            .motion-button {
+                min-height: 25px;
+                padding: 4px 7px;
+                font-size: 11px;
+            }
+
             .caption {
                 min-height: 0;
                 padding: 6px 10px 8px;
@@ -449,6 +513,12 @@
             const controls = Object.fromEntries(
                 ['R', 'r', 'D', 'N', 'a', 'b', 'M'].map((key) => [key, document.getElementById(key)])
             );
+            const motionState = {
+                hypocycloid: { progress: 0, playing: false },
+                hypotrochoid: { progress: 0, playing: false }
+            };
+            let lastMotionTime = 0;
+            let motionFrame = null;
 
             function format(value) {
                 return Number(value).toFixed(3).replace(/\.?0+$/, '');
@@ -473,6 +543,55 @@
 
             function lcm(a, b) {
                 return Math.abs(Math.round(a) * Math.round(b)) / gcd(a, b);
+            }
+
+            function closedTheta(params) {
+                const R = Math.max(params.R, 2);
+                const r = Math.min(Math.max(params.r, 1), R - 0.5);
+                const rotations = Number.isInteger(R) && Number.isInteger(r)
+                    ? Math.max(1, lcm(R, r) / R)
+                    : 6;
+                return 2 * Math.PI * rotations;
+            }
+
+            function ensureMotionControls(card, key) {
+                let controlsNode = card.querySelector('[data-motion-controls]');
+                if (controlsNode) return controlsNode;
+
+                controlsNode = document.createElement('div');
+                controlsNode.className = 'motion-controls';
+                controlsNode.dataset.motionControls = '';
+                controlsNode.innerHTML = [
+                    '<label>位置 <input type="range" min="0" max="100" step="0.1" value="0" data-motion-progress><span class="motion-value" data-motion-value>0%</span></label>',
+                    '<button class="motion-button" type="button" data-motion-play>再生</button>',
+                    '<button class="motion-button" type="button" data-motion-stop>停止</button>'
+                ].join('');
+
+                const caption = card.querySelector('.caption');
+                card.insertBefore(controlsNode, caption);
+
+                const slider = controlsNode.querySelector('[data-motion-progress]');
+                slider.addEventListener('input', () => {
+                    motionState[key].progress = Number(slider.value) / 100;
+                    motionState[key].playing = false;
+                    render();
+                });
+                controlsNode.querySelector('[data-motion-play]').addEventListener('click', () => {
+                    motionState[key].playing = true;
+                    startMotionLoop();
+                });
+                controlsNode.querySelector('[data-motion-stop]').addEventListener('click', () => {
+                    motionState[key].playing = false;
+                    updateMotionLoopState();
+                });
+                return controlsNode;
+            }
+
+            function updateMotionControls(card, key) {
+                const controlsNode = ensureMotionControls(card, key);
+                const value = Math.round(motionState[key].progress * 1000) / 10;
+                controlsNode.querySelector('[data-motion-progress]').value = String(value);
+                controlsNode.querySelector('[data-motion-value]').textContent = `${format(value)}%`;
             }
 
             function hypotrochoid(params, circlePoint) {
@@ -604,14 +723,15 @@
                 return svg;
             }
 
-            function drawGeneratorCircles(svg, transform, params, circlePoint) {
+            function drawGeneratorCircles(svg, transform, params, circlePoint, progress = 0) {
                 const R = Math.max(params.R, 2);
                 const r = Math.min(Math.max(params.r, 1), R - 0.5);
                 const d = circlePoint ? r : r / Math.max(params.D, 0.1);
-                const innerCenterX = R - r;
-                const innerCenterY = 0;
-                const pointX = innerCenterX + d;
-                const pointY = 0;
+                const theta = -closedTheta(params) * progress;
+                const innerCenterX = (R - r) * Math.cos(theta);
+                const innerCenterY = (R - r) * Math.sin(theta);
+                const pointX = innerCenterX + d * Math.cos(((R - r) / r) * theta);
+                const pointY = innerCenterY - d * Math.sin(((R - r) / r) * theta);
 
                 const outer = document.createElementNS(svgNS, 'circle');
                 outer.setAttribute('cx', transform.x(0));
@@ -705,14 +825,56 @@
                         svg = makeSvg(
                             points,
                             color,
-                            (node, transform) => drawGeneratorCircles(node, transform, params, key === 'hypocycloid'),
+                            (node, transform) => drawGeneratorCircles(
+                                node,
+                                transform,
+                                params,
+                                key === 'hypocycloid',
+                                motionState[key].progress
+                            ),
                             transformPoints
                         );
+                        updateMotionControls(card, key);
                     } else {
                         svg = makeSvg(points, color);
                     }
                     canvas.replaceChildren(svg);
                 });
+            }
+
+            function updateMotionLoopState() {
+                const isPlaying = Object.values(motionState).some((state) => state.playing);
+                if (!isPlaying && motionFrame) {
+                    cancelAnimationFrame(motionFrame);
+                    motionFrame = null;
+                    lastMotionTime = 0;
+                }
+            }
+
+            function startMotionLoop() {
+                if (motionFrame) return;
+                lastMotionTime = 0;
+                const step = (time) => {
+                    if (!lastMotionTime) lastMotionTime = time;
+                    const delta = Math.min(time - lastMotionTime, 80);
+                    lastMotionTime = time;
+                    let isPlaying = false;
+
+                    Object.values(motionState).forEach((state) => {
+                        if (!state.playing) return;
+                        state.progress = (state.progress + delta / 7000) % 1;
+                        isPlaying = true;
+                    });
+
+                    if (isPlaying) {
+                        render();
+                        motionFrame = requestAnimationFrame(step);
+                    } else {
+                        motionFrame = null;
+                        lastMotionTime = 0;
+                    }
+                };
+                motionFrame = requestAnimationFrame(step);
             }
 
             Object.values(controls).forEach((input) => input.addEventListener('input', render));

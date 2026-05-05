@@ -220,6 +220,54 @@
             height: 100%;
         }
 
+        .motion-controls {
+            grid-column: 1;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            align-items: center;
+            gap: 8px;
+            margin-top: -6px;
+        }
+
+        .motion-controls label {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) 44px;
+            align-items: center;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .motion-controls input[type="range"] {
+            width: 100%;
+            accent-color: #0d5f8a;
+        }
+
+        .motion-value {
+            color: var(--text);
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+            text-align: right;
+        }
+
+        .motion-button {
+            min-height: 30px;
+            padding: 5px 10px;
+            border: 1px solid rgba(8, 120, 71, 0.3);
+            border-radius: 6px;
+            background: #ffffff;
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .motion-button:hover {
+            background: #eff8f3;
+            border-color: var(--green);
+        }
+
         .curve-controls {
             display: grid;
             align-content: start;
@@ -301,6 +349,10 @@
 
             .curve-viewer {
                 grid-template-columns: 1fr;
+            }
+
+            .motion-controls {
+                grid-column: auto;
             }
         }
     </style>
@@ -587,6 +639,12 @@
             const svgNS = 'http://www.w3.org/2000/svg';
             const size = 800;
             const marginRatio = 0.08;
+            const motionState = {
+                spiro: { progress: 0, playing: false },
+                trochoid: { progress: 0, playing: false }
+            };
+            let lastMotionTime = 0;
+            let motionFrame = null;
 
             function gcd(a, b) {
                 const absA = Math.abs(Math.round(a));
@@ -597,6 +655,55 @@
 
             function lcm(a, b) {
                 return Math.abs(Math.round(a) * Math.round(b)) / gcd(a, b);
+            }
+
+            function closedTheta(params) {
+                const R = Math.max(params.R, 2);
+                const r = Math.min(Math.max(params.r, 1), R - 0.5);
+                const rotations = Number.isInteger(R) && Number.isInteger(r)
+                    ? Math.max(1, lcm(R, r) / R)
+                    : 6;
+                return 2 * Math.PI * rotations;
+            }
+
+            function ensureMotionControls(viewer, type) {
+                let controls = viewer.querySelector('[data-motion-controls]');
+                if (controls) return controls;
+
+                controls = document.createElement('div');
+                controls.className = 'motion-controls';
+                controls.dataset.motionControls = '';
+                controls.innerHTML = [
+                    '<label>位置 <input type="range" min="0" max="100" step="0.1" value="0" data-motion-progress><span class="motion-value" data-motion-value>0%</span></label>',
+                    '<button class="motion-button" type="button" data-motion-play>再生</button>',
+                    '<button class="motion-button" type="button" data-motion-stop>停止</button>'
+                ].join('');
+
+                const parameterControls = viewer.querySelector('.curve-controls');
+                viewer.insertBefore(controls, parameterControls);
+
+                const slider = controls.querySelector('[data-motion-progress]');
+                slider.addEventListener('input', () => {
+                    motionState[type].progress = Number(slider.value) / 100;
+                    motionState[type].playing = false;
+                    drawViewer(viewer);
+                });
+                controls.querySelector('[data-motion-play]').addEventListener('click', () => {
+                    motionState[type].playing = true;
+                    startMotionLoop();
+                });
+                controls.querySelector('[data-motion-stop]').addEventListener('click', () => {
+                    motionState[type].playing = false;
+                    updateMotionLoopState();
+                });
+                return controls;
+            }
+
+            function updateMotionControls(viewer, type) {
+                const controls = ensureMotionControls(viewer, type);
+                const value = Math.round(motionState[type].progress * 1000) / 10;
+                controls.querySelector('[data-motion-progress]').value = String(value);
+                controls.querySelector('[data-motion-value]').textContent = `${formatValue(value)}%`;
             }
 
             function getParams(viewer) {
@@ -734,7 +841,7 @@
                 };
             }
 
-            function addGeneratorCircles(svg, params, transform, useCirclePoint) {
+            function addGeneratorCircles(svg, params, transform, useCirclePoint, progress = 0) {
                 const R = Math.max(params.R, 2);
                 const r = Math.min(Math.max(params.r, 1), R - 0.5);
                 const d = useCirclePoint ? r : params.d;
@@ -743,10 +850,11 @@
                 const center = document.createElementNS(svgNS, 'circle');
                 const point = document.createElementNS(svgNS, 'circle');
                 const radiusLine = document.createElementNS(svgNS, 'line');
-                const innerCenterX = R - r;
-                const innerCenterY = 0;
-                const tracePointX = innerCenterX + d;
-                const tracePointY = 0;
+                const theta = -closedTheta(params) * progress;
+                const innerCenterX = (R - r) * Math.cos(theta);
+                const innerCenterY = (R - r) * Math.sin(theta);
+                const tracePointX = innerCenterX + d * Math.cos(((R - r) / r) * theta);
+                const tracePointY = innerCenterY - d * Math.sin(((R - r) / r) * theta);
 
                 outer.setAttribute('cx', transform.mapX(0));
                 outer.setAttribute('cy', transform.mapY(0));
@@ -881,7 +989,8 @@
 
                 svg.append(background, axisX, axisY, curve);
                 if (type === 'spiro' || type === 'trochoid') {
-                    addGeneratorCircles(svg, params, transform, type === 'spiro');
+                    addGeneratorCircles(svg, params, transform, type === 'spiro', motionState[type].progress);
+                    updateMotionControls(viewer, type);
                 } else if (type === 'stepcircle') {
                     addCircleDivisionGuides(svg, params, transform);
                 }
@@ -942,6 +1051,42 @@
                     setViewerParam(viewers.combined, key, params[key]);
                     drawViewer(viewers.combined);
                 }
+            }
+
+            function updateMotionLoopState() {
+                const isPlaying = Object.values(motionState).some((state) => state.playing);
+                if (!isPlaying && motionFrame) {
+                    cancelAnimationFrame(motionFrame);
+                    motionFrame = null;
+                    lastMotionTime = 0;
+                }
+            }
+
+            function startMotionLoop() {
+                if (motionFrame) return;
+                lastMotionTime = 0;
+                const step = (time) => {
+                    if (!lastMotionTime) lastMotionTime = time;
+                    const delta = Math.min(time - lastMotionTime, 80);
+                    lastMotionTime = time;
+                    let isPlaying = false;
+
+                    Object.values(motionState).forEach((state) => {
+                        if (!state.playing) return;
+                        state.progress = (state.progress + delta / 7000) % 1;
+                        isPlaying = true;
+                    });
+
+                    if (isPlaying) {
+                        drawViewer(viewers.spiro);
+                        drawViewer(viewers.trochoid);
+                        motionFrame = requestAnimationFrame(step);
+                    } else {
+                        motionFrame = null;
+                        lastMotionTime = 0;
+                    }
+                };
+                motionFrame = requestAnimationFrame(step);
             }
 
             Object.values(viewers).forEach((viewer) => {

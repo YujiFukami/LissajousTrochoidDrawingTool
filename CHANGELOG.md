@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.3 - 2026-08-25
+
+- Fixed the faded, blurry curve rendering caused by sub-pixel stroke widths in current Chrome.
+- Resolved the line width against device pixels so the curve always renders at least one device pixel wide.
+- Made the line width slider affect the on-screen thickness (0.05 stays the previous hairline look, 0.2 draws about four pixels).
+- Limited zoom out to 100% so the area outside the drawing frame is no longer shown.
+- Clamped panning to the drawing area at every zoom level.
+- Applied the same minimum stroke width to the curves in `Article.html` and `Learning.html`.
+
 ## 1.3.2 - 2026-05-06
 
 - Added an "apply to drawing page" button to `Learning.html`.

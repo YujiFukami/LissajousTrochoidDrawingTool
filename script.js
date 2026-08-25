@@ -1,6 +1,6 @@
 const AppConfig = {
     appName: '曼荼羅エクストリーム',
-    version: '1.3.2',
+    version: '1.3.3',
     shareUrl: 'https://lissajoustrochoiddrawingtool.onrender.com/Top',
     developerUrl: 'https://www.softex-celware.com/',
     authorHandle: '@aero_iki',
@@ -36,8 +36,12 @@ const AppConfig = {
         exportRetryDelay: 100,
         parameterTextRatio: 0.02
     },
+    line: {
+        widthScale: 20,
+        minDevicePixels: 1
+    },
     zoom: {
-        minScale: 0.1,
+        minScale: 1,
         maxScale: 100,
         zoomStep: 0.1,
         doubleTapMs: 500
@@ -710,9 +714,20 @@ class SVGRenderer {
         path.setAttribute('points', pathData);
         path.setAttribute('fill', 'none');
         path.setAttribute('stroke', DOM.colors.line.value);
-        path.setAttribute('stroke-width', ParameterManager.parseValue(DOM.colors.lineWidth.value));
+        path.setAttribute(
+            'stroke-width',
+            SVGRenderer.resolveStrokeWidth(ParameterManager.parseValue(DOM.colors.lineWidth.value))
+        );
         path.setAttribute('vector-effect', 'non-scaling-stroke');
         svg.appendChild(path);
+    }
+
+    // 線太さの設定値をCSSピクセル幅へ変換する。
+    // 1デバイスピクセル未満の線はブラウザによって薄いアルファで描かれ霞むため下限を設ける。
+    static resolveStrokeWidth(lineWidth) {
+        const devicePixelRatio = window.devicePixelRatio || 1;
+        const cssWidth = lineWidth * AppConfig.line.widthScale;
+        return Math.max(cssWidth, AppConfig.line.minDevicePixels / devicePixelRatio);
     }
 
     static drawParameterText(svg, dimensions, params) {
@@ -921,6 +936,7 @@ class ZoomPanManager {
                 width,
                 height
             };
+            ZoomPanManager.clampViewBox();
             ZoomPanManager.updateSVGViewBox();
             ZoomPanManager.updateZoomLabel();
             return;
@@ -960,6 +976,7 @@ class ZoomPanManager {
         }
 
         AppState.zoomScale = nextScale;
+        ZoomPanManager.clampViewBox();
         ZoomPanManager.updateSVGViewBox();
         ZoomPanManager.updateZoomLabel();
     }
@@ -971,7 +988,16 @@ class ZoomPanManager {
         const rect = svg.getBoundingClientRect();
         AppState.viewBox.x -= (deltaX / rect.width) * (AppState.viewBox.width / AppState.zoomScale);
         AppState.viewBox.y -= (deltaY / rect.height) * (AppState.viewBox.height / AppState.zoomScale);
+        ZoomPanManager.clampViewBox();
         ZoomPanManager.updateSVGViewBox();
+    }
+
+    // 表示範囲が作図範囲（viewBox全体）の外へ出ないように位置を丸める。
+    static clampViewBox() {
+        const maxX = Math.max(AppState.viewBox.width * (1 - 1 / AppState.zoomScale), 0);
+        const maxY = Math.max(AppState.viewBox.height * (1 - 1 / AppState.zoomScale), 0);
+        AppState.viewBox.x = Math.min(Math.max(AppState.viewBox.x, 0), maxX);
+        AppState.viewBox.y = Math.min(Math.max(AppState.viewBox.y, 0), maxY);
     }
 
     static reset() {
@@ -1156,17 +1182,11 @@ class EventManager {
 
     static setupZoomPanEvents() {
         DOM.zoom.in.addEventListener('click', () => {
-            const nextScale = AppState.zoomScale < 1
-                ? AppState.zoomScale + AppConfig.zoom.zoomStep
-                : AppState.zoomScale * 1.25;
-            ZoomPanManager.setZoom(nextScale);
+            ZoomPanManager.setZoom(AppState.zoomScale * 1.25);
         });
 
         DOM.zoom.out.addEventListener('click', () => {
-            const nextScale = AppState.zoomScale <= 1
-                ? AppState.zoomScale - AppConfig.zoom.zoomStep
-                : AppState.zoomScale / 1.25;
-            ZoomPanManager.setZoom(nextScale);
+            ZoomPanManager.setZoom(AppState.zoomScale / 1.25);
         });
 
         DOM.zoom.reset.addEventListener('click', () => ZoomPanManager.reset());

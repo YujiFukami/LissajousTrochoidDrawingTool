@@ -818,6 +818,11 @@
                     .join(' ');
             }
 
+            // 1デバイスピクセル未満の線はブラウザによって薄いアルファで描かれ霞むため下限を設ける。
+            function hairlineSafeWidth(width) {
+                return Math.max(width, 1 / (window.devicePixelRatio || 1));
+            }
+
             function calculateTransform(points) {
                 const bounds = points.reduce((acc, point) => ({
                     minX: Math.min(acc.minX, point.x),
@@ -983,7 +988,7 @@
                 curve.setAttribute('points', pointsToPolyline(points, transform));
                 curve.setAttribute('fill', 'none');
                 curve.setAttribute('stroke', stroke);
-                curve.setAttribute('stroke-width', type === 'combined' ? 0.8 : 1.35);
+                curve.setAttribute('stroke-width', hairlineSafeWidth(type === 'combined' ? 1 : 1.35));
                 curve.setAttribute('vector-effect', 'non-scaling-stroke');
                 curve.setAttribute('opacity', 0.9);
 

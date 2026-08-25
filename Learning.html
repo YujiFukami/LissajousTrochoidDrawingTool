@@ -716,6 +716,11 @@
                 return points.map((point) => `${transform.x(point.x)},${transform.y(point.y)}`).join(' ');
             }
 
+            // 1デバイスピクセル未満の線はブラウザによって薄いアルファで描かれ霞むため下限を設ける。
+            function hairlineSafeWidth(width) {
+                return Math.max(width, 1 / (window.devicePixelRatio || 1));
+            }
+
             function makeSvg(points, stroke, extraDraw = null, transformPoints = points) {
                 const transform = transformFor(transformPoints);
                 const svg = document.createElementNS(svgNS, 'svg');
@@ -747,7 +752,7 @@
                 curve.setAttribute('points', polyline(points, transform));
                 curve.setAttribute('fill', 'none');
                 curve.setAttribute('stroke', stroke);
-                curve.setAttribute('stroke-width', 1.15);
+                curve.setAttribute('stroke-width', hairlineSafeWidth(1.15));
                 curve.setAttribute('vector-effect', 'non-scaling-stroke');
                 curve.setAttribute('opacity', 0.9);
 

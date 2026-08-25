@@ -1,0 +1,15 @@
+# 依存パッケージ（npm install で復元できるためコミットしない）
+node_modules/
+
+# 過去バージョンのローカルバックアップ（手元にのみ保管する）
+backup_versions/
+
+# Windows が自動生成する付随ファイル
+*Zone.Identifier
+*.url
+Thumbs.db
+desktop.ini
+
+# エディタ設定
+.vscode/
+.idea/

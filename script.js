@@ -1,6 +1,6 @@
 const AppConfig = {
     appName: '曼荼羅エクストリーム',
-    version: '1.4.0',
+    version: '1.5.0',
     shareUrl: 'https://mandala.softex-celware.com/',
     developerUrl: 'https://www.softex-celware.com/',
     authorHandle: '@aero_iki',
@@ -37,8 +37,7 @@ const AppConfig = {
         parameterTextRatio: 0.02
     },
     line: {
-        widthScale: 20,
-        minDevicePixels: 1
+        widthScale: 20
     },
     zoom: {
         minScale: 1,
@@ -53,7 +52,8 @@ const AppState = {
     viewBox: { x: 0, y: 0, width: 800, height: 800 },
     isDragging: false,
     lastPointer: null,
-    lastTapTime: 0
+    lastTapTime: 0,
+    drawing: null
 };
 
 const DOM = {
@@ -610,15 +610,39 @@ class SVGRenderer {
         SVGRenderer.drawBackground(svg, dimensions);
         SVGRenderer.drawCurve(svg, points, dimensions);
 
-        if (DOM.controls.printParameters.checked) {
-            SVGRenderer.drawParameterText(svg, dimensions, params);
-        }
+        const printText = DOM.controls.printParameters.checked
+            ? SVGRenderer.drawParameterText(svg, dimensions, params)
+            : null;
 
-        DOM.svgContainer.replaceChildren(svg);
+        // 画面には Canvas で描く（細い線が重なるほど濃くなる）。SVG は保存用に手元に持つだけ。
+        AppState.drawing = {
+            svg,
+            dimensions,
+            points: SVGRenderer.toScreenPoints(points, dimensions),
+            colors: {
+                inner: DOM.colors.inner.value,
+                outer: DOM.colors.outer.value,
+                line: DOM.colors.line.value
+            },
+            lineCssWidth: SVGRenderer.resolveStrokeWidth(ParameterManager.parseValue(DOM.colors.lineWidth.value)),
+            printText
+        };
+
+        CanvasRenderer.ensureViewCanvas();
         ZoomPanManager.initialize(svg, {
             preserveView: shouldPreserveView,
             previousZoom
         });
+        CanvasRenderer.renderView();
+    }
+
+    static toScreenPoints(points, dimensions) {
+        const screenPoints = new Float64Array(points.length * 2);
+        points.forEach((point, index) => {
+            screenPoints[index * 2] = point.x * dimensions.scale + dimensions.offsetX;
+            screenPoints[index * 2 + 1] = point.y * dimensions.scale + dimensions.offsetY;
+        });
+        return screenPoints;
     }
 
     static calculateBounds(points) {
@@ -723,11 +747,9 @@ class SVGRenderer {
     }
 
     // 線太さの設定値をCSSピクセル幅へ変換する。
-    // 1デバイスピクセル未満の線はブラウザによって薄いアルファで描かれ霞むため下限を設ける。
+    // v1.5.0 から下限は設けない（1ピクセル未満の線は Canvas で薄く描き、重なるほど濃くなる）。
     static resolveStrokeWidth(lineWidth) {
-        const devicePixelRatio = window.devicePixelRatio || 1;
-        const cssWidth = lineWidth * AppConfig.line.widthScale;
-        return Math.max(cssWidth, AppConfig.line.minDevicePixels / devicePixelRatio);
+        return Math.max(lineWidth, 0) * AppConfig.line.widthScale;
     }
 
     static drawParameterText(svg, dimensions, params) {
@@ -743,6 +765,144 @@ class SVGRenderer {
         text.setAttribute('paint-order', 'stroke');
         text.textContent = `R:${params.R}, r:${params.r}, D:${params.D}, N:${params.N}, a:${params.a}, b:${params.b}, M:${params.M}, X:${AppConfig.authorHandle}`;
         svg.appendChild(text);
+        return { content: text.textContent, colors: textColors };
+    }
+}
+
+// 画面と画像（PNG/JPG）の描画。曲線を1区間ずつ描くので、細い線は重なった所ほど濃くなる。
+class CanvasRenderer {
+    static pendingFrame = null;
+
+    static ensureViewCanvas() {
+        let canvas = document.getElementById('lissajous-view');
+        if (!canvas) {
+            canvas = document.createElement('canvas');
+            canvas.id = 'lissajous-view';
+            canvas.setAttribute('role', 'img');
+            canvas.setAttribute('aria-label', 'リサージュとトロコイド曲線の描画');
+            DOM.svgContainer.replaceChildren(canvas);
+        }
+        return canvas;
+    }
+
+    static getViewCanvas() {
+        return document.getElementById('lissajous-view');
+    }
+
+    static requestRender() {
+        if (CanvasRenderer.pendingFrame !== null) return;
+        CanvasRenderer.pendingFrame = requestAnimationFrame(() => {
+            CanvasRenderer.pendingFrame = null;
+            CanvasRenderer.renderView();
+        });
+    }
+
+    static renderView() {
+        if (CanvasRenderer.pendingFrame !== null) {
+            cancelAnimationFrame(CanvasRenderer.pendingFrame);
+            CanvasRenderer.pendingFrame = null;
+        }
+        const drawing = AppState.drawing;
+        const canvas = CanvasRenderer.getViewCanvas();
+        if (!drawing || !canvas) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const cssWidth = rect.width || drawing.dimensions.width;
+        const cssHeight = rect.height || drawing.dimensions.height;
+        const devicePixelRatio = window.devicePixelRatio || 1;
+        const pixelWidth = Math.max(1, Math.round(cssWidth * devicePixelRatio));
+        const pixelHeight = Math.max(1, Math.round(cssHeight * devicePixelRatio));
+        if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+        if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+
+        CanvasRenderer.paint(canvas.getContext('2d'), drawing, {
+            pixelWidth,
+            pixelHeight,
+            linePixelWidth: drawing.lineCssWidth * devicePixelRatio
+        });
+    }
+
+    // 今の表示範囲を、指定した大きさの画像に描く（PNG/JPG の保存用）。
+    // 線の太さは、画面で見えている太さと同じ割合にする。
+    static renderToCanvas(width, height) {
+        const drawing = AppState.drawing;
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        if (!drawing) return canvas;
+
+        const view = CanvasRenderer.getViewCanvas();
+        const viewCssWidth = (view && view.getBoundingClientRect().width) || drawing.dimensions.width;
+        CanvasRenderer.paint(canvas.getContext('2d'), drawing, {
+            pixelWidth: width,
+            pixelHeight: height,
+            linePixelWidth: drawing.lineCssWidth * (width / viewCssWidth)
+        });
+        return canvas;
+    }
+
+    static paint(ctx, drawing, { pixelWidth, pixelHeight, linePixelWidth }) {
+        const { width, height } = drawing.dimensions;
+        const visibleWidth = AppState.viewBox.width / AppState.zoomScale;
+        const visibleHeight = AppState.viewBox.height / AppState.zoomScale;
+        // SVG の viewBox と同じく、縦横の小さい方に合わせて中央に置く
+        const k = Math.min(pixelWidth / visibleWidth, pixelHeight / visibleHeight);
+        const originX = (pixelWidth - visibleWidth * k) / 2 - AppState.viewBox.x * k;
+        const originY = (pixelHeight - visibleHeight * k) / 2 - AppState.viewBox.y * k;
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, pixelWidth, pixelHeight);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, pixelWidth, pixelHeight);
+        ctx.setTransform(k, 0, 0, k, originX, originY);
+
+        // 背景（中心から外へのグラデーション）
+        const radius = Math.min(width, height) / 2;
+        const gradient = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, radius);
+        gradient.addColorStop(0, drawing.colors.inner);
+        gradient.addColorStop(1, drawing.colors.outer);
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, width, height);
+
+        CanvasRenderer.strokeSegments(ctx, drawing.points, drawing.colors.line, linePixelWidth / k);
+
+        // 枠
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(0, 0, width, height);
+
+        if (drawing.printText) {
+            const fontSize = height * AppConfig.ui.parameterTextRatio;
+            const fontFamily = getComputedStyle(DOM.svgContainer).fontFamily || 'sans-serif';
+            ctx.font = `${fontSize}px ${fontFamily}`;
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'alphabetic';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 0.8;
+            ctx.strokeStyle = drawing.printText.colors.stroke;
+            ctx.strokeText(drawing.printText.content, width - 10, height - 10);
+            ctx.fillStyle = drawing.printText.colors.fill;
+            ctx.fillText(drawing.printText.content, width - 10, height - 10);
+        }
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
+    // 1区間ずつ別々に描く。1本のパスにまとめると重なっても濃くならないため。
+    static strokeSegments(ctx, points, color, lineWidth) {
+        if (!(lineWidth > 0) || points.length < 4) return;
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        for (let i = 2; i < points.length; i += 2) {
+            ctx.beginPath();
+            ctx.moveTo(points[i - 2], points[i - 1]);
+            ctx.lineTo(points[i], points[i + 1]);
+            ctx.stroke();
+        }
     }
 }
 
@@ -912,8 +1072,7 @@ class AnimationManager {
 
 class ZoomPanManager {
     static captureState() {
-        const svg = document.getElementById('lissajous-svg');
-        if (!svg) return null;
+        if (!AppState.drawing) return null;
 
         return {
             zoomScale: AppState.zoomScale,
@@ -954,8 +1113,8 @@ class ZoomPanManager {
     }
 
     static setZoom(newScale, clientX = null, clientY = null) {
-        const svg = document.getElementById('lissajous-svg');
-        if (!svg) return;
+        const view = CanvasRenderer.getViewCanvas();
+        if (!view || !AppState.drawing) return;
 
         const oldScale = AppState.zoomScale;
         const nextScale = Math.max(
@@ -963,8 +1122,13 @@ class ZoomPanManager {
             Math.min(AppConfig.zoom.maxScale, newScale)
         );
 
-        if (clientX !== null && clientY !== null && oldScale !== nextScale) {
-            const rect = svg.getBoundingClientRect();
+        if (oldScale !== nextScale) {
+            const rect = view.getBoundingClientRect();
+            // ボタンで拡大縮小したときは、表示の中心を軸にする
+            if (clientX === null || clientY === null) {
+                clientX = rect.left + rect.width / 2;
+                clientY = rect.top + rect.height / 2;
+            }
             const visibleWidth = AppState.viewBox.width / oldScale;
             const visibleHeight = AppState.viewBox.height / oldScale;
             const pointerX = AppState.viewBox.x + ((clientX - rect.left) / rect.width) * visibleWidth;
@@ -982,10 +1146,10 @@ class ZoomPanManager {
     }
 
     static pan(deltaX, deltaY) {
-        const svg = document.getElementById('lissajous-svg');
-        if (!svg) return;
+        const view = CanvasRenderer.getViewCanvas();
+        if (!view || !AppState.drawing) return;
 
-        const rect = svg.getBoundingClientRect();
+        const rect = view.getBoundingClientRect();
         AppState.viewBox.x -= (deltaX / rect.width) * (AppState.viewBox.width / AppState.zoomScale);
         AppState.viewBox.y -= (deltaY / rect.height) * (AppState.viewBox.height / AppState.zoomScale);
         ZoomPanManager.clampViewBox();
@@ -1008,14 +1172,15 @@ class ZoomPanManager {
         ZoomPanManager.updateZoomLabel();
     }
 
+    // 表示範囲を保存用の SVG に写し、画面の Canvas を描き直す（次のフレームでまとめて1回）
     static updateSVGViewBox() {
-        const svg = document.getElementById('lissajous-svg');
-        if (!svg) return;
+        if (!AppState.drawing) return;
 
-        svg.setAttribute(
+        AppState.drawing.svg.setAttribute(
             'viewBox',
             `${AppState.viewBox.x} ${AppState.viewBox.y} ${AppState.viewBox.width / AppState.zoomScale} ${AppState.viewBox.height / AppState.zoomScale}`
         );
+        CanvasRenderer.requestRender();
     }
 
     static updateZoomLabel() {
@@ -1034,8 +1199,7 @@ class FileExportManager {
     }
 
     static async prepareDownload(format) {
-        const svg = document.getElementById('lissajous-svg');
-        if (!svg) {
+        if (!AppState.drawing) {
             DrawingController.updateAndDraw();
             await new Promise((resolve) => setTimeout(resolve, AppConfig.ui.exportRetryDelay));
             return FileExportManager.prepareDownload(format);
@@ -1043,11 +1207,11 @@ class FileExportManager {
 
         const link = DOM.controls.downloads[format];
         if (format === 'svg') {
-            FileExportManager.prepareSVG(svg, link);
+            FileExportManager.prepareSVG(AppState.drawing.svg, link);
             return;
         }
 
-        await FileExportManager.prepareRaster(svg, link, format);
+        FileExportManager.prepareRaster(link, format);
     }
 
     static prepareSVG(svg, link) {
@@ -1058,33 +1222,15 @@ class FileExportManager {
         link.download = `${FileExportManager.generateFilename()}.svg`;
     }
 
-    static prepareRaster(svg, link, format) {
-        return new Promise((resolve) => {
-            const canvas = document.createElement('canvas');
-            const image = new Image();
-            const svgBlob = new Blob([new XMLSerializer().serializeToString(svg)], {
-                type: 'image/svg+xml;charset=utf-8'
-            });
-            const svgUrl = URL.createObjectURL(svgBlob);
-
-            image.onload = () => {
-                canvas.width = AppConfig.canvas.exportWidth;
-                canvas.height = AppConfig.canvas.exportHeight;
-                canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-                link.href = canvas.toDataURL(`image/${format}`, 1.0);
-                link.download = `${FileExportManager.generateFilename()}.${format}`;
-                URL.revokeObjectURL(svgUrl);
-                resolve();
-            };
-
-            image.onerror = () => {
-                URL.revokeObjectURL(svgUrl);
-                console.error('Export image could not be generated.');
-                resolve();
-            };
-
-            image.src = svgUrl;
-        });
+    // 画面と同じ描き方（1区間ずつ・重なるほど濃く）で、今の表示範囲を 2000px の画像にする
+    static prepareRaster(link, format) {
+        const canvas = CanvasRenderer.renderToCanvas(
+            AppConfig.canvas.exportWidth,
+            AppConfig.canvas.exportHeight
+        );
+        const mimeType = format === 'jpg' ? 'image/jpeg' : `image/${format}`;
+        link.href = canvas.toDataURL(mimeType, 1.0);
+        link.download = `${FileExportManager.generateFilename()}.${format}`;
     }
 
     static triggerDownload(link) {
@@ -1153,10 +1299,8 @@ class EventManager {
     static setupColorEvents() {
         DOM.controls.randomizeColors.addEventListener('click', () => {
             AnimationManager.stop();
+            // 色だけを変える（線太さは利用者が選んだ値のまま。v1.5.0 から）
             ColorManager.applyColorScheme(ColorManager.generateRandomColorScheme());
-            const lineWidth = Number((Math.random() * 0.05 + 0.03).toFixed(2));
-            DOM.colors.lineWidth.value = lineWidth;
-            DOM.colors.lineWidthDisplay.value = lineWidth;
             DrawingController.updateAndDraw();
         });
     }

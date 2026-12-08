@@ -15,8 +15,10 @@
     <meta name="google-site-verification" content="TZKcy7WAXtONQB9ktoJo-8CTMxWHKgWgzSleZxn_obY">
     <title>曼荼羅エクストリーム｜リサージュ曲線×トロコイド曲線で幾何学模様を描く無料作図ツール</title>
     <link rel="canonical" href="https://mandala.softex-celware.com/">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="app-icon.svg">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#137349">
     <meta property="og:site_name" content="曼荼羅エクストリーム">
     <meta property="og:title" content="曼荼羅エクストリーム｜リサージュ曲線×トロコイド曲線の無料作図ツール">
@@ -41,7 +43,7 @@
       "url": "https://mandala.softex-celware.com/",
       "description": "リサージュ曲線とトロコイド曲線を組み合わせた幾何学模様を作成できる無料の作図ツールです。",
       "image": "https://mandala.softex-celware.com/og.png",
-      "softwareVersion": "1.4.0",
+      "softwareVersion": "1.5.0",
       "browserRequirements": "Requires JavaScript",
       "applicationCategory": "DesignApplication",
       "operatingSystem": "Web",
@@ -70,7 +72,7 @@
 <body>
     <main class="center-wrapper">
         <section class="title-canvas" aria-label="描画エリア">
-            <h1 class="title">曼荼羅エクストリーム <span class="title-version">ver1.4.0</span></h1>
+            <h1 class="title">曼荼羅エクストリーム <span class="title-version">ver1.5.0</span></h1>
 
             <div id="svgContainer" class="drawing-container"></div>
 
@@ -190,7 +192,7 @@
                 <div class="control-group control-lineWidth">
                     <label for="lineWidth" title="描画する線の太さ">線太さ</label>
                     <input type="text" id="lineWidthDisplay" value="0.05" oninput="syncValue('lineWidth', this.value); updateAndDraw();" class="param-input">
-                    <input type="range" id="lineWidth" value="0.05" min="0.01" max="0.2" step="0.01" oninput="syncValue('lineWidthDisplay', this.value); updateAndDraw();" class="param-slider">
+                    <input type="range" id="lineWidth" value="0.05" min="0.001" max="0.2" step="0.001" oninput="syncValue('lineWidthDisplay', this.value); updateAndDraw();" class="param-slider">
                 </div>
             </section>
 
@@ -235,7 +237,7 @@
             <ol>
                 <li><strong>数字おまかせ</strong>を押すと、きれいな模様になりやすい数値がランダムに入ります。まずは何度か押してみてください。</li>
                 <li>気になる模様が出たら、<strong>R・r・D・N・a・b・M</strong> のスライダーや数値を少しずつ動かして形を整えます。</li>
-                <li><strong>色おまかせ</strong>で配色を変えたり、内側・外側・線の色と線の太さを自分で選んだりします。</li>
+                <li><strong>色おまかせ</strong>で配色を変えたり、内側・外側・線の色と線の太さを自分で選んだりします。線をとても細くすると、薄い線が重なった所ほど濃くなり、鉛筆で描いたような繊細な模様になります。</li>
                 <li>図の上でマウスのホイールやピンチ操作をすると、拡大して細部を見られます（最大10000%）。</li>
                 <li><strong>SVG・JPG・PNG</strong> で保存するか、<strong>Xでシェア</strong>で今の模様の URL を共有します。URL を開くと同じ模様がそのまま再現されます。</li>
                 <li>2つの模様を<strong>開始に設定</strong>・<strong>終了に設定</strong>して<strong>再生</strong>を押すと、模様がなめらかに変わっていくアニメーションになります。</li>

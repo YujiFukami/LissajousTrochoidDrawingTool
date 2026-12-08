@@ -78,7 +78,8 @@ body {
     cursor: grabbing;
 }
 
-.drawing-container svg {
+.drawing-container svg,
+.drawing-container canvas {
     display: block;
     width: 100%;
     height: 100%;

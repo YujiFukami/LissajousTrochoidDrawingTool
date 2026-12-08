@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0 - 2026-12-08
+
+- Draw the curve on a Canvas, one segment at a time, instead of an SVG polyline. Lines thinner than one pixel are now drawn faint, and get darker where they overlap (like a pencil), so very fine patterns are possible again.
+- Removed the one-device-pixel minimum from v1.3.3 and lowered the line width slider minimum to 0.001 (step 0.001).
+- PNG/JPG export uses the same Canvas drawing at 2000px, with the line width scaled to match the screen. JPG export now really writes JPEG.
+- SVG export keeps the vector curve (with the line width as set, no minimum).
+- "色おまかせ" (random colors) now changes only the colors and keeps the line width.
+- The +/- zoom buttons now zoom around the center of the view.
+- Added a favicon (gold hypotrochoid "petal" on navy): `favicon.ico` (16/32/48), `favicon.svg`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, and `site.webmanifest`.
+
 ## 1.4.0 - 2026-12-08
 
 - Moved hosting from Render to Cloudflare Pages at `https://mandala.softex-celware.com/`.

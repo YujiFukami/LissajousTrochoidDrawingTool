@@ -20,7 +20,10 @@
     <meta property="og:image" content="https://mandala.softex-celware.com/og.png">
     <meta property="og:locale" content="ja_JP">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
     <style>
         :root {
             --bg: #f5f7f8;
@@ -132,8 +135,20 @@
         <div class="page-actions">
             <a class="home-link" href="./">作図画面へ戻る</a>
         </div>
-        <div class="version-badge">Current: v1.4.0</div>
+        <div class="version-badge">Current: v1.5.0</div>
         <p class="muted">リサージュ曲線とトロコイド曲線を組み合わせたWeb作図ツールの更新履歴です。</p>
+
+        <section>
+            <h2>v1.5.0 - 2026-12-08</h2>
+            <ul>
+                <li>線をもっと細くできるようにしました。1ピクセルより細い線は薄く描かれ、重なった所ほど濃くなります（鉛筆で重ね描きしたような仕上がり）。</li>
+                <li>線太さの下限を 0.001 まで下げました（v1.3.3 で入れた「最低1ピクセル」の制限は外しました）。</li>
+                <li>PNG・JPG の保存も画面と同じ描き方になりました（2000×2000）。JPG が正しく JPEG 形式で保存されるようにしました。</li>
+                <li>「色おまかせ」は色だけを変え、線の太さは変えないようにしました。</li>
+                <li>「＋」「－」ボタンでの拡大・縮小が、表示の中心を軸にするようにしました。</li>
+                <li>ファビコン（ブラウザのタブのアイコン）とホーム画面用のアイコンを追加しました。</li>
+            </ul>
+        </section>
 
         <section>
             <h2>v1.4.0 - 2026-12-08</h2>

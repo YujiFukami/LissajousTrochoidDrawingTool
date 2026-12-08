@@ -22,7 +22,8 @@ const MIME_TYPES = {
     '.jpeg': 'image/jpeg',
     '.ico': 'image/x-icon',
     '.txt': 'text/plain; charset=utf-8',
-    '.xml': 'application/xml; charset=utf-8'
+    '.xml': 'application/xml; charset=utf-8',
+    '.webmanifest': 'application/manifest+json; charset=utf-8'
 };
 
 function send(res, statusCode, body, contentType = 'text/html; charset=utf-8') {

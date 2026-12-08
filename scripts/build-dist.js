@@ -19,7 +19,8 @@ const PUBLIC_FILES = [
     'robots.txt',
     'sitemap.xml',
     '_headers',
-    '_redirects'
+    '_redirects',
+    'google-site-verification.txt' // Search Console の所有権の確認（HTML ファイル方式。_redirects で .html の名前から返す。消さない）
 ];
 
 fs.rmSync(dist, { recursive: true, force: true });

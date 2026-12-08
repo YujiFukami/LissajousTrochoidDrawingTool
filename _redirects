@@ -1,3 +1,6 @@
 # 旧トップの URL を正式なトップ（/）へまとめる。共有 URL の ?R=… はそのまま引き継ぐ
 /Top       /  301
 /Top.html  /  301
+
+# Search Console の所有権の確認ファイル（Pages は .html を自動で外して 308 にするため、.txt の中身をこの名前で返す）
+/google9ee73410f65f1c0f.html  /google-site-verification.txt  200

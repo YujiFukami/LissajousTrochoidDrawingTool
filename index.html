@@ -15,6 +15,9 @@
     <meta name="google-site-verification" content="TZKcy7WAXtONQB9ktoJo-8CTMxWHKgWgzSleZxn_obY">
     <title>曼荼羅エクストリーム｜スピログラフ風の曼荼羅・幾何学模様を描く無料作図ツール（リサージュ×トロコイド）</title>
     <link rel="canonical" href="https://mandala.softex-celware.com/">
+    <link rel="alternate" hreflang="ja" href="https://mandala.softex-celware.com/">
+    <link rel="alternate" hreflang="en" href="https://mandala.softex-celware.com/en/">
+    <link rel="alternate" hreflang="x-default" href="https://mandala.softex-celware.com/en/">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -30,6 +33,7 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="曼荼羅エクストリームで描いたリサージュ×トロコイド曲線の幾何学模様">
     <meta property="og:locale" content="ja_JP">
+    <meta property="og:locale:alternate" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="曼荼羅エクストリーム｜スピログラフ風の曼荼羅模様を描く無料作図ツール">
     <meta name="twitter:description" content="色やパラメータを調整して幾何学模様を作成・保存・共有できる無料Webアプリです。">
@@ -43,7 +47,7 @@
       "url": "https://mandala.softex-celware.com/",
       "description": "スピログラフのような曲線（トロコイド曲線）とリサージュ曲線を組み合わせて、曼荼羅や糸かけ曼荼羅のような幾何学模様を描ける無料の作図ツールです。",
       "image": "https://mandala.softex-celware.com/og.png",
-      "softwareVersion": "1.6.0",
+      "softwareVersion": "1.7.0",
       "browserRequirements": "Requires JavaScript",
       "applicationCategory": "DesignApplication",
       "operatingSystem": "Web",
@@ -72,7 +76,14 @@
 <body class="app-page">
     <main class="center-wrapper">
         <section class="title-canvas" aria-label="描画エリア">
-            <h1 class="title">曼荼羅エクストリーム <span class="title-version">ver1.6.0</span></h1>
+            <div class="title-row">
+                <h1 class="title">曼荼羅エクストリーム <span class="title-version">ver1.7.0</span></h1>
+                <nav class="lang-switch" aria-label="言語 / Language">
+                    <a href="./" hreflang="ja" aria-current="page" data-keep-query>日本語</a>
+                    <span aria-hidden="true">|</span>
+                    <a href="en/" hreflang="en" lang="en" data-keep-query>English</a>
+                </nav>
+            </div>
 
             <div id="svgContainer" class="drawing-container"></div>
 
@@ -237,6 +248,7 @@
                 </div>
 
                 <div class="link-bar">
+                    <button class="version-link-button howto-video-button" type="button" data-howto-video hidden title="遊び方の動画を見る"><i class="fas fa-circle-play" aria-hidden="true"></i>&nbsp;遊び方動画</button>
                     <a class="version-link-button guide-link-button" href="Guide" target="_blank" rel="noopener noreferrer" title="このツールの説明・使い方・作例を別タブで開く">使い方・作例</a>
                     <a class="version-link-button" href="Version" target="_blank" rel="noopener noreferrer" title="バージョン情報を別タブで開く">Version</a>
                     <a class="version-link-button" href="Article" target="_blank" rel="noopener noreferrer" title="作図原理の解説を別タブで開く">原理の解説</a>
@@ -251,6 +263,7 @@
     </main>
 
 
+    <script src="howto-video.js"></script>
     <script src="script.js"></script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8123425893198524" crossorigin="anonymous"></script>
 </body>

@@ -1,7 +1,11 @@
+// 表示の言語（英語版のページは <html lang="en">）。L('日本語', 'English') で文を選ぶ
+const LANG = /^en/i.test(document.documentElement.lang || '') ? 'en' : 'ja';
+const L = (ja, en) => (LANG === 'en' ? en : ja);
+
 const AppConfig = {
-    appName: '曼荼羅エクストリーム',
-    version: '1.6.0',
-    shareUrl: 'https://mandala.softex-celware.com/',
+    appName: L('曼荼羅エクストリーム', 'Mandala Extreme'),
+    version: '1.7.0',
+    shareUrl: L('https://mandala.softex-celware.com/', 'https://mandala.softex-celware.com/en/'),
     developerUrl: 'https://www.softex-celware.com/',
     authorHandle: '@aero_iki',
     svgNS: 'http://www.w3.org/2000/svg',
@@ -798,7 +802,7 @@ class SVGRenderer {
         svg.setAttribute('height', dimensions.height);
         svg.setAttribute('viewBox', `0 0 ${dimensions.width} ${dimensions.height}`);
         svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', 'リサージュとトロコイド曲線の描画');
+        svg.setAttribute('aria-label', L('リサージュとトロコイド曲線の描画', 'Lissajous and trochoid curve drawing'));
         return svg;
     }
 
@@ -907,7 +911,7 @@ class CanvasRenderer {
             canvas = document.createElement('canvas');
             canvas.id = 'lissajous-view';
             canvas.setAttribute('role', 'img');
-            canvas.setAttribute('aria-label', 'リサージュとトロコイド曲線の描画');
+            canvas.setAttribute('aria-label', L('リサージュとトロコイド曲線の描画', 'Lissajous and trochoid curve drawing'));
             DOM.svgContainer.replaceChildren(canvas);
         }
         return canvas;
@@ -1078,16 +1082,16 @@ class AnimationManager {
     }
 
     static restoreStart() {
-        AnimationManager.restoreState(AnimationManager.startState, 0, '開始状態に戻しました');
+        AnimationManager.restoreState(AnimationManager.startState, 0, L('開始状態に戻しました', 'Back to start'));
     }
 
     static restoreEnd() {
-        AnimationManager.restoreState(AnimationManager.endState, 1, '終了状態に戻しました');
+        AnimationManager.restoreState(AnimationManager.endState, 1, L('終了状態に戻しました', 'Back to end'));
     }
 
     static restoreState(state, progress, message) {
         if (!state) {
-            AnimationManager.updateStatus('状態が未設定です');
+            AnimationManager.updateStatus(L('状態が未設定です', 'Not set yet'));
             return;
         }
 
@@ -1101,7 +1105,7 @@ class AnimationManager {
 
     static play() {
         if (!AnimationManager.startState || !AnimationManager.endState) {
-            AnimationManager.updateStatus('開始と終了を設定してください');
+            AnimationManager.updateStatus(L('開始と終了を設定してください', 'Set a start and an end first'));
             return;
         }
 
@@ -1127,7 +1131,7 @@ class AnimationManager {
         const duration = AnimationManager.getDurationMs();
         const progress = Math.min((now - AnimationManager.startedAt) / duration, 1);
 
-        AnimationManager.applyProgress(progress, `再生中 ${Math.round(progress * 100)}%`);
+        AnimationManager.applyProgress(progress, `${L('再生中', 'Playing')} ${Math.round(progress * 100)}%`);
 
         if (progress < 1) {
             AnimationManager.frameId = requestAnimationFrame((timestamp) => AnimationManager.tick(timestamp));
@@ -1140,19 +1144,19 @@ class AnimationManager {
         SVGRenderer.draw(ParameterManager.getCurrentParameters(), { preserveView: true });
         UrlStateManager.updateBrowserUrl();
         AnimationManager.updateProgressControl();
-        AnimationManager.updateStatus('完了');
+        AnimationManager.updateStatus(L('完了', 'Done'));
     }
 
     static scrub(value) {
         if (!AnimationManager.startState || !AnimationManager.endState) {
-            AnimationManager.updateStatus('開始と終了を設定してください');
+            AnimationManager.updateStatus(L('開始と終了を設定してください', 'Set a start and an end first'));
             AnimationManager.updateProgressControl();
             return;
         }
 
         AnimationManager.stop(false);
         const progress = Math.max(0, Math.min(1, Number(value) / 100));
-        AnimationManager.applyProgress(progress, `位置 ${Math.round(progress * 100)}%`);
+        AnimationManager.applyProgress(progress, `${L('位置', 'Position')} ${Math.round(progress * 100)}%`);
         UrlStateManager.updateBrowserUrl();
     }
 
@@ -1223,11 +1227,11 @@ class AnimationManager {
     }
 
     static updateStatus(extraText = '') {
-        const startText = AnimationManager.startState ? '設定済み' : '未設定';
-        const endText = AnimationManager.endState ? '設定済み' : '未設定';
-        const fullText = `開始: ${startText} / 終了: ${endText}${extraText ? ` / ${extraText}` : ''}`;
+        const startText = AnimationManager.startState ? L('設定済み', 'set') : L('未設定', 'not set');
+        const endText = AnimationManager.endState ? L('設定済み', 'set') : L('未設定', 'not set');
+        const fullText = `${L('開始', 'Start')}: ${startText} / ${L('終了', 'End')}: ${endText}${extraText ? ` / ${extraText}` : ''}`;
         // 設定済みかどうかはボタンのチェックで分かるので、直前の操作の結果があればそれだけを短く出す
-        DOM.controls.animation.status.textContent = extraText || `開始: ${startText} / 終了: ${endText}`;
+        DOM.controls.animation.status.textContent = extraText || `${L('開始', 'Start')}: ${startText} / ${L('終了', 'End')}: ${endText}`;
         DOM.controls.animation.status.title = fullText;
         // 設定済みのボタンに印を付ける
         DOM.controls.animation.setStart.classList.toggle('is-set', Boolean(AnimationManager.startState));
@@ -1431,11 +1435,11 @@ class VideoExportManager {
         if (!VideoExportManager.muxerPromise) {
             VideoExportManager.muxerPromise = new Promise((resolve, reject) => {
                 const script = document.createElement('script');
-                script.src = 'vendor/mp4-muxer.js';
+                script.src = (LANG === 'en' ? '../' : '') + 'vendor/mp4-muxer.js';
                 script.onload = () => resolve(window.Mp4Muxer);
                 script.onerror = () => {
                     VideoExportManager.muxerPromise = null;
-                    reject(new Error('動画の部品を読み込めませんでした'));
+                    reject(new Error(L('動画の部品を読み込めませんでした', 'Could not load the video component.')));
                 };
                 document.head.appendChild(script);
             });
@@ -1479,8 +1483,8 @@ class VideoExportManager {
             dialog.setAttribute('role', 'status');
             dialog.innerHTML = '<div class="video-export-box"><p class="video-export-text"></p>'
                 + '<div class="video-export-bar"><span></span></div>'
-                + '<button type="button" class="video-export-cancel">やめる</button>'
-                + '<button type="button" class="video-export-close">閉じる</button></div>';
+                + '<button type="button" class="video-export-cancel">' + L('やめる', 'Cancel') + '</button>'
+                + '<button type="button" class="video-export-close">' + L('閉じる', 'Close') + '</button></div>';
             dialog.querySelector('.video-export-cancel').addEventListener('click', () => {
                 VideoExportManager.cancelled = true;
             });
@@ -1510,11 +1514,11 @@ class VideoExportManager {
     static async export() {
         if (VideoExportManager.running) return;
         if (!AnimationManager.startState || !AnimationManager.endState) {
-            VideoExportManager.showDialog('動画にするには、先に「アニメーション」の「開始に設定」と「終了に設定」で、始まりと終わりの模様を決めてください。', { closable: true });
+            VideoExportManager.showDialog(L('動画にするには、先に「アニメーション」の「開始に設定」と「終了に設定」で、始まりと終わりの模様を決めてください。', 'To make a video, first choose the start and end patterns with "Set start" and "Set end" under Animation.'), { closable: true });
             return;
         }
         if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') {
-            VideoExportManager.showDialog('このブラウザでは動画を作れません。パソコンの Chrome か Edge で開いてお試しください。', { closable: true });
+            VideoExportManager.showDialog(L('このブラウザでは動画を作れません。パソコンの Chrome か Edge で開いてお試しください。', 'This browser cannot make videos. Please try Chrome or Edge on a computer.'), { closable: true });
             return;
         }
 
@@ -1532,12 +1536,12 @@ class VideoExportManager {
         let encoder = null;
 
         try {
-            VideoExportManager.showDialog('動画を作る準備をしています…', { cancellable: true });
+            VideoExportManager.showDialog(L('動画を作る準備をしています…', 'Preparing the video…'), { cancellable: true });
             const [Mp4Muxer, codec] = await Promise.all([
                 VideoExportManager.loadMuxer(),
                 VideoExportManager.pickCodec(size, size)
             ]);
-            if (!codec) throw new Error('このブラウザでは MP4 の動画を作れません。パソコンの Chrome か Edge でお試しください。');
+            if (!codec) throw new Error(L('このブラウザでは MP4 の動画を作れません。パソコンの Chrome か Edge でお試しください。', 'This browser cannot make MP4 videos. Please try Chrome or Edge on a computer.'));
 
             const muxer = new Mp4Muxer.Muxer({
                 target: new Mp4Muxer.ArrayBufferTarget(),
@@ -1558,13 +1562,13 @@ class VideoExportManager {
                 if (encodeError) throw encodeError;
 
                 const progress = i / (frameCount - 1);
-                AnimationManager.applyProgress(progress, `動画を作成中 ${Math.round(progress * 100)}%`);
+                AnimationManager.applyProgress(progress, `${L('動画を作成中', 'Rendering')} ${Math.round(progress * 100)}%`);
                 CanvasRenderer.renderToCanvas(size, size, canvas);
                 const frame = new VideoFrame(canvas, { timestamp: Math.round(i * frameDuration), duration: Math.round(frameDuration) });
                 encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
                 frame.close();
 
-                VideoExportManager.showDialog(`動画を作っています… ${i + 1} / ${frameCount} コマ`, { cancellable: true });
+                VideoExportManager.showDialog(L(`動画を作っています… ${i + 1} / ${frameCount} コマ`, `Rendering… frame ${i + 1} / ${frameCount}`), { cancellable: true });
                 VideoExportManager.setProgress((i + 1) / frameCount);
                 // 画面の表示と「やめる」を受け付けるため、1コマごとに手を離す。圧縮が追いつくまで待つ
                 do {
@@ -1588,13 +1592,13 @@ class VideoExportManager {
 
             const seconds = ((frameCount - 1) / fps).toFixed(1);
             const megabytes = (blob.size / 1024 / 1024).toFixed(1);
-            VideoExportManager.showDialog(`動画を保存しました（${size}×${size}・${seconds}秒・${megabytes}MB）。ダウンロードのフォルダを見てください。`, { closable: true });
+            VideoExportManager.showDialog(L(`動画を保存しました（${size}×${size}・${seconds}秒・${megabytes}MB）。ダウンロードのフォルダを見てください。`, `Video saved (${size}×${size}, ${seconds} s, ${megabytes} MB). Check your downloads folder.`), { closable: true });
         } catch (error) {
             if (error && error.message === 'cancelled') {
                 VideoExportManager.hideDialog();
             } else {
                 console.error(error);
-                VideoExportManager.showDialog(`動画を作れませんでした。${error && error.message ? error.message : ''}`, { closable: true });
+                VideoExportManager.showDialog(`${L('動画を作れませんでした。', 'Could not make the video. ')}${error && error.message ? error.message : ''}`, { closable: true });
             }
         } finally {
             if (encoder && encoder.state !== 'closed') {
@@ -1859,17 +1863,17 @@ class AutoShowManager {
         el.className = 'auto-show';
         el.hidden = true;
         el.innerHTML = `
-            <canvas class="auto-show-canvas" aria-label="おまかせ再生の模様"></canvas>
-            <div class="auto-show-brand">曼荼羅エクストリーム　mandala.softex-celware.com</div>
-            <div class="auto-show-bar" role="toolbar" aria-label="おまかせ再生の操作">
-                <button type="button" data-act="pause" title="一時停止（スペース）"><i class="fas fa-pause"></i><span>一時停止</span></button>
-                <button type="button" data-act="next" title="次の模様へ（→）"><i class="fas fa-forward"></i><span>次の模様</span></button>
-                <span class="auto-show-speed" role="group" aria-label="速さ">
-                    <button type="button" data-speed="slow">ゆっくり</button>
-                    <button type="button" data-speed="normal">ふつう</button>
-                    <button type="button" data-speed="fast">はやい</button>
+            <canvas class="auto-show-canvas" aria-label="${L('おまかせ再生の模様', 'Auto Show pattern')}"></canvas>
+            <div class="auto-show-brand">${L('曼荼羅エクストリーム', 'Mandala Extreme')}　mandala.softex-celware.com</div>
+            <div class="auto-show-bar" role="toolbar" aria-label="${L('おまかせ再生の操作', 'Auto Show controls')}">
+                <button type="button" data-act="pause" title="${L('一時停止（スペース）', 'Pause (Space)')}"><i class="fas fa-pause"></i><span>${L('一時停止', 'Pause')}</span></button>
+                <button type="button" data-act="next" title="${L('次の模様へ（→）', 'Next pattern (→)')}"><i class="fas fa-forward"></i><span>${L('次の模様', 'Next')}</span></button>
+                <span class="auto-show-speed" role="group" aria-label="${L('速さ', 'Speed')}">
+                    <button type="button" data-speed="slow">${L('ゆっくり', 'Slow')}</button>
+                    <button type="button" data-speed="normal">${L('ふつう', 'Normal')}</button>
+                    <button type="button" data-speed="fast">${L('はやい', 'Fast')}</button>
                 </span>
-                <button type="button" data-act="close" title="終わる（Esc）"><i class="fas fa-xmark"></i><span>終了</span></button>
+                <button type="button" data-act="close" title="${L('終わる（Esc）', 'Exit (Esc)')}"><i class="fas fa-xmark"></i><span>${L('終了', 'Exit')}</span></button>
             </div>`;
         document.body.appendChild(el);
 
@@ -1976,8 +1980,8 @@ class AutoShowManager {
     static updatePauseButton() {
         const button = AutoShowManager.el.querySelector('[data-act="pause"]');
         button.innerHTML = AutoShowManager.paused
-            ? '<i class="fas fa-play"></i><span>再開</span>'
-            : '<i class="fas fa-pause"></i><span>一時停止</span>';
+            ? `<i class="fas fa-play"></i><span>${L('再開', 'Resume')}</span>`
+            : `<i class="fas fa-pause"></i><span>${L('一時停止', 'Pause')}</span>`;
     }
 
     static showBar() {
@@ -2163,7 +2167,7 @@ class EventManager {
     static setupControlEvents() {
         DOM.controls.printParameters.addEventListener('change', () => DrawingController.updateAndDraw());
         DOM.controls.tweet.addEventListener('click', () => {
-            const text = encodeURIComponent(`${AppConfig.appName}でリサージュ x トロコイド曲線を描きました。\n#曼荼羅エクストリーム`);
+            const text = encodeURIComponent(L(`${AppConfig.appName}でリサージュ x トロコイド曲線を描きました。\n#曼荼羅エクストリーム`, `I made this pattern with ${AppConfig.appName}, a free online spirograph & mandala generator.\n#MandalaExtreme #spirograph`));
             const url = encodeURIComponent(UrlStateManager.buildShareUrl());
             window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank', 'noopener,noreferrer');
         });
@@ -2284,6 +2288,14 @@ class EventManager {
     }
 
     static setupWindowEvents() {
+        // 言語の切り替え（日本語｜English）では、今の模様（?R=… の数値と色）を持ったまま移る
+        document.querySelectorAll('.lang-switch a[data-keep-query]').forEach((link) => {
+            link.addEventListener('click', () => {
+                const target = new URL(link.getAttribute('href'), window.location.href);
+                target.search = window.location.search;
+                link.href = target.toString();
+            });
+        });
         window.addEventListener('load', () => DrawingController.resizeCanvas());
         window.addEventListener('resize', () => DrawingController.resizeCanvas());
     }

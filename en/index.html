@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        // 旧アドレス（Render の静的サイト）で開かれたら、新しいアドレスの英語版へ移る（数値の ?R=… も引き継ぐ）
+        if (/\.onrender\.com$/i.test(location.hostname)) {
+            location.replace('https://mandala.softex-celware.com/en/' + location.search + location.hash);
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mandala Extreme – Free Online Spirograph &amp; Mandala Generator</title>
+    <meta name="description" content="Mandala Extreme is a free online spirograph and mandala generator. Combine hypotrochoid (spirograph) curves with Lissajous curves to draw mandalas, string art patterns and geometric designs right in your browser. Export SVG for pen plotters, laser cutting and Cricut, or PNG/JPG and MP4 video. No sign-up, no install.">
+    <meta name="keywords" content="spirograph,online spirograph,mandala generator,mandala maker,string art generator,geometric pattern generator,lissajous curve,hypotrochoid,trochoid,math art,generative art,SVG,pen plotter">
+    <link rel="canonical" href="https://mandala.softex-celware.com/en/">
+    <link rel="alternate" hreflang="ja" href="https://mandala.softex-celware.com/">
+    <link rel="alternate" hreflang="en" href="https://mandala.softex-celware.com/en/">
+    <link rel="alternate" hreflang="x-default" href="https://mandala.softex-celware.com/en/">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="theme-color" content="#137349">
+    <meta property="og:site_name" content="Mandala Extreme">
+    <meta property="og:title" content="Mandala Extreme – Free Online Spirograph &amp; Mandala Generator">
+    <meta property="og:description" content="Draw spirograph-style mandalas, string art and geometric patterns in your browser. Free, no sign-up. Export SVG, PNG, JPG and MP4, or share a link.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mandala.softex-celware.com/en/">
+    <meta property="og:image" content="https://mandala.softex-celware.com/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A geometric mandala pattern drawn with Mandala Extreme (Lissajous × trochoid curves)">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mandala Extreme – Free Online Spirograph &amp; Mandala Generator">
+    <meta name="twitter:description" content="Make spirograph-style mandalas and geometric art in your browser, then save or share them. Free.">
+    <meta name="twitter:image" content="https://mandala.softex-celware.com/og.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Mandala Extreme",
+      "alternateName": ["曼荼羅エクストリーム", "Lissajous Trochoid Drawing Tool"],
+      "url": "https://mandala.softex-celware.com/en/",
+      "description": "A free online spirograph and mandala generator that combines hypotrochoid (spirograph) curves with Lissajous curves to draw mandalas, string art patterns and geometric designs. Export SVG, PNG, JPG and MP4.",
+      "image": "https://mandala.softex-celware.com/og.png",
+      "softwareVersion": "1.7.0",
+      "browserRequirements": "Requires JavaScript",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "featureList": ["Spirograph (hypotrochoid) curves", "Lissajous curves", "Random pattern generator", "Fill modes", "SVG, PNG and JPG export", "MP4 video export", "Shareable links", "Full-screen auto show"],
+      "creator": {
+        "@type": "Person",
+        "name": "Yuji Fukami",
+        "url": "https://twitter.com/aero_iki"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "SOFTEX-CELWARE",
+        "url": "https://www.softex-celware.com/"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+    </script>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="app-page">
+    <main class="center-wrapper">
+        <section class="title-canvas" aria-label="Drawing area">
+            <div class="title-row">
+                <h1 class="title">Mandala Extreme <span class="title-version">ver1.7.0</span></h1>
+                <nav class="lang-switch" aria-label="Language">
+                    <a href="../" hreflang="ja" lang="ja" data-keep-query>日本語</a>
+                    <span aria-hidden="true">|</span>
+                    <a href="./" hreflang="en" aria-current="page" data-keep-query>English</a>
+                </nav>
+            </div>
+
+            <div id="svgContainer" class="drawing-container"></div>
+
+            <div class="zoom-controls" aria-label="Zoom">
+                <button class="zoom-button" id="zoomIn" type="button" title="Zoom in">+</button>
+                <button class="zoom-button" id="zoomOut" type="button" title="Zoom out">-</button>
+                <button class="zoom-button" id="zoomReset" type="button" title="Fit to view">Reset</button>
+                <span class="zoom-level" id="zoomLevel">100%</span>
+            </div>
+
+            <canvas id="lissajousCanvas" class="drawing-canvas"></canvas>
+        </section>
+
+        <aside class="control-container" aria-label="Controls">
+            <section class="control-section">
+                <h2 class="section-title">Values</h2>
+                <div class="control-group control-group1">
+                    <div class="range-control">
+                        <label for="RValue" title="Radius of the fixed (outer) circle">R</label>
+                        <input type="text" id="RValueDisplay" value="9" oninput="syncValue('RValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="RValue" value="9" min="1" max="250" step="1" oninput="syncValue('RValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+
+                    <div class="range-control">
+                        <label for="rValue" title="Radius of the rolling (inner) circle">r</label>
+                        <input type="text" id="rValueDisplay" value="4" oninput="syncValue('rValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="rValue" value="4" min="1" max="250" step="1" oninput="syncValue('rValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+
+                    <div class="range-control">
+                        <label for="DValue" title="Sets the pen's distance from the center of the rolling circle (distance = r / D)">D</label>
+                        <input type="text" id="DValueDisplay" value="0.71" oninput="syncValue('DValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="DValue" value="0.71" min="0.01" max="20" step="0.01" oninput="syncValue('DValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+
+                    <div class="range-control">
+                        <label for="NValue" title="Step: how many points to skip when connecting them">N</label>
+                        <input type="text" id="NValueDisplay" value="21" oninput="syncValue('NValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="NValue" value="21" min="1" max="100" step="1" oninput="syncValue('NValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+
+                    <div class="range-control">
+                        <label for="aValue" title="Lissajous coefficient (x direction)">a</label>
+                        <input type="text" id="aValueDisplay" value="6.911" oninput="syncValue('aValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="aValue" value="6.911" min="-10" max="10" step="0.001" oninput="syncValue('aValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+
+                    <div class="range-control">
+                        <label for="bValue" title="Lissajous coefficient (y direction)">b</label>
+                        <input type="text" id="bValueDisplay" value="-6.911" oninput="syncValue('bValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="bValue" value="-6.911" min="-10" max="10" step="0.001" oninput="syncValue('bValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+
+                    <div class="range-control">
+                        <label for="MValue" title="Number of points per cycle (resolution)">M</label>
+                        <input type="text" id="MValueDisplay" value="344" oninput="syncValue('MValue', this.value); updateAndDraw();" class="param-input">
+                        <input type="range" id="MValue" value="344" min="100" max="1000" step="1" oninput="syncValue('MValueDisplay', this.value); updateAndDraw();" class="param-slider">
+                    </div>
+                </div>
+            </section>
+
+            <section class="control-section">
+                <div class="section-head tool-bar">
+                    <h2 class="section-title">Tools</h2>
+                    <button class="tool-button is-primary" id="randomize-parameter" type="button" title="Random values that tend to make beautiful patterns"><i class="fas fa-dice"></i><span>Random</span></button>
+                    <button class="tool-button" id="a-equal-b" type="button" title="Make b the same as a"><i class="fas fa-equals"></i><span>a=b</span></button>
+                    <button class="tool-button" id="a-equal--b" type="button" title="Make b the negative of a"><i class="fas fa-not-equal"></i><span>a=-b</span></button>
+                    <span class="tool-sep" aria-hidden="true"></span>
+                    <button class="tool-button" id="save-parameter" type="button" title="Keep the current values for later"><i class="fas fa-bookmark"></i><span>Save</span></button>
+                    <button class="tool-button" id="load-parameter" type="button" title="Bring back the saved values"><i class="fas fa-folder-open"></i><span>Load</span></button>
+                    <span class="tool-sep" aria-hidden="true"></span>
+                    <label class="checkbox-container" for="print-checkbox" title="Print the values on the saved image">
+                        <input type="checkbox" class="common-checkbox" id="print-checkbox" checked>
+                        <span>Label</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="control-section animation-section">
+                <div class="section-head animation-controls">
+                    <h2 class="section-title">Animation</h2>
+                    <button class="state-button" id="set-animation-start" type="button" title="Use the current pattern as the start"><i class="fas fa-flag"></i>Set start<i class="fas fa-check state-check" aria-hidden="true"></i></button>
+                    <button class="state-button" id="set-animation-end" type="button" title="Use the current pattern as the end"><i class="fas fa-flag-checkered"></i>Set end<i class="fas fa-check state-check" aria-hidden="true"></i></button>
+                    <label class="duration-control" for="animation-duration" title="Time from start to end">
+                        <i class="fas fa-stopwatch" aria-hidden="true"></i>
+                        <input type="number" id="animation-duration" min="0.5" max="60" step="0.5" value="5">
+                        <span>s</span>
+                    </label>
+                    <button class="tool-button is-show" id="auto-show-button" type="button" title="Full screen: patterns keep changing slowly by themselves (Esc to exit)"><i class="fas fa-tv"></i><span>Auto show</span></button>
+                </div>
+                <div class="player-bar">
+                    <button class="player-button has-label" id="restore-animation-start" type="button" title="Go back to the start pattern"><i class="fas fa-backward-step"></i><span>To start</span></button>
+                    <button class="player-button is-play" id="play-animation" type="button" title="Play from start to end"><i class="fas fa-play"></i></button>
+                    <button class="player-button" id="stop-animation" type="button" title="Stop"><i class="fas fa-stop"></i></button>
+                    <button class="player-button has-label" id="restore-animation-end" type="button" title="Go to the end pattern"><span>To end</span><i class="fas fa-forward-step"></i></button>
+                    <input type="range" id="animation-progress" min="0" max="100" step="1" value="0" aria-label="Animation position">
+                    <span class="player-percent" id="animation-percent">0%</span>
+                    <span class="animation-status" id="animation-status" aria-live="polite">Start: not set / End: not set</span>
+                </div>
+            </section>
+
+            <section class="control-section">
+                <div class="section-head control-color">
+                    <h2 class="section-title">Colors</h2>
+                    <div class="color-control">
+                        <label for="innerColor">Inner</label>
+                        <input type="color" id="innerColor" value="#FFFFFF" oninput="updateAndDraw()" title="Background gradient: inner color">
+                    </div>
+                    <div class="color-control">
+                        <label for="outerColor">Outer</label>
+                        <input type="color" id="outerColor" value="#FFFFFF" oninput="updateAndDraw()" title="Background gradient: outer color">
+                    </div>
+                    <div class="color-control">
+                        <label for="lineColor">Line</label>
+                        <input type="color" id="lineColor" value="#000000" oninput="updateAndDraw()" title="Line color">
+                    </div>
+                    <span class="tool-sep" aria-hidden="true"></span>
+                    <span class="mono-buttons" role="group" aria-label="Black and white">
+                        <button class="tool-button mono-button" type="button" data-mono="white" title="White background, black lines"><span class="mono-swatch is-white" aria-hidden="true"></span><span>Black on white</span></button>
+                        <button class="tool-button mono-button" type="button" data-mono="black" title="Black background, white lines"><span class="mono-swatch is-black" aria-hidden="true"></span><span>White on black</span></button>
+                    </span>
+                </div>
+
+                <div class="control-group control-lineWidth">
+                    <label for="lineWidth" title="Line width">Width</label>
+                    <input type="text" id="lineWidthDisplay" value="0.05" oninput="syncValue('lineWidth', this.value); updateAndDraw();" class="param-input">
+                    <input type="range" id="lineWidth" value="0.05" min="0.001" max="0.2" step="0.001" oninput="syncValue('lineWidthDisplay', this.value); updateAndDraw();" class="param-slider">
+                </div>
+
+                <div class="tool-bar control-fill">
+                    <button class="tool-button is-primary" id="randomizeColors" type="button" title="Random color schemes that look good"><i class="fas fa-palette"></i><span>Random colors</span></button>
+                    <span class="tool-sep" aria-hidden="true"></span>
+                    <div class="fill-style-buttons" role="group" aria-label="Drawing style">
+                        <button type="button" class="tool-button fill-style-button" data-fill="none" data-line="1" aria-pressed="true" title="Lines only (no fill)"><i class="fas fa-wave-square"></i><span>Lines</span></button>
+                        <button type="button" class="tool-button fill-style-button" data-fill="evenodd" data-line="1" aria-pressed="false" title="Alternating fill with lines"><i class="fas fa-fill-drip"></i><span>Fill + lines</span></button>
+                        <button type="button" class="tool-button fill-style-button" data-fill="evenodd" data-line="0" aria-pressed="false" title="Alternating fill, no lines"><i class="fas fa-square"></i><span>Fill only</span></button>
+                    </div>
+                    <!-- 選んだ描き方を持つ（ボタンが書き換える） -->
+                    <input type="hidden" id="fillMode" value="none">
+                    <input type="checkbox" id="lineVisible" checked hidden>
+                </div>
+
+                <div class="control-group control-fill-row fill-setting">
+                    <div class="color-control">
+                        <label for="fillColor">Fill</label>
+                        <input type="color" id="fillColor" value="#4472C4" oninput="updateAndDraw()" title="Fill color">
+                    </div>
+                    <label for="fillOpacity" class="fill-opacity-label" title="Fill opacity (0–100%)">Opacity%</label>
+                    <input type="text" id="fillOpacityDisplay" value="60" oninput="syncValue('fillOpacity', this.value); updateAndDraw();" class="param-input">
+                    <input type="range" id="fillOpacity" value="60" min="0" max="100" step="1" oninput="syncValue('fillOpacityDisplay', this.value); updateAndDraw();" class="param-slider">
+                </div>
+            </section>
+
+            <section class="control-section output-section">
+                <div class="section-head tool-bar">
+                    <h2 class="section-title">Export &amp; share</h2>
+                    <a class="tool-button downloadlink" id="downloadLinkSVG" download="mandala.svg" title="Download as SVG (vector)"><i class="fas fa-file-code"></i><span>SVG</span></a>
+                    <a class="tool-button downloadlink" id="downloadLinkJPG" download="mandala.jpg" title="Download as JPEG"><i class="fas fa-file-image"></i><span>JPG</span></a>
+                    <a class="tool-button downloadlink" id="downloadLinkPNG" download="mandala.png" title="Download as PNG"><i class="fas fa-image"></i><span>PNG</span></a>
+                    <button class="tool-button" id="downloadVideo" type="button" title="Save the animation (start → end) as an MP4 video"><i class="fas fa-film"></i><span>Video</span></button>
+                    <button class="tool-button is-x" id="tweetButton" type="button" title="Share your pattern on X"><svg class="x-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>Share</span></button>
+                </div>
+
+                <div class="link-bar">
+                    <button class="version-link-button howto-video-button" type="button" data-howto-video hidden title="Watch the how-to video"><i class="fas fa-circle-play" aria-hidden="true"></i>&nbsp;How-to video</button>
+                    <a class="version-link-button guide-link-button" href="Guide" target="_blank" rel="noopener noreferrer" title="How to use, parameters and examples (opens in a new tab)">Guide &amp; examples</a>
+                    <a class="version-link-button" href="../Version" target="_blank" rel="noopener noreferrer" title="Version history (Japanese, new tab)" hreflang="ja">Version</a>
+                    <a class="version-link-button" href="../Article" target="_blank" rel="noopener noreferrer" title="The math behind the curves (Japanese, new tab)" hreflang="ja">The math (JA)</a>
+                    <a class="version-link-button" href="../Learning" target="_blank" rel="noopener noreferrer" title="Interactive 7-parameter viewer (Japanese, new tab)" hreflang="ja">7-param viewer (JA)</a>
+                    <a href="https://twitter.com/aero_iki" target="_blank" rel="noopener noreferrer" class="twitter-link-button" title="Developer on X"><svg class="x-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Developer</a>
+                    <a href="https://www.softex-celware.com/" target="_blank" rel="noopener noreferrer" class="developer-logo-link" title="SOFTEX-CELWARE website">
+                        <img src="../softex-celware.png" alt="SOFTEX-CELWARE">
+                    </a>
+                </div>
+            </section>
+        </aside>
+    </main>
+
+
+    <script src="../howto-video.js"></script>
+    <script src="../script.js"></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8123425893198524" crossorigin="anonymous"></script>
+</body>
+</html>

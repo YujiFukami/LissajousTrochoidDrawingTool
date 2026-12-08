@@ -11,6 +11,8 @@ const PUBLIC_FILES = [
     'Learning.html',
     'Version.html',
     'Guide.html',
+    'en', // 英語版（/en/ と /en/Guide）
+    'howto-video.js', // 遊び方動画（YouTube）のボタンと埋め込み。動画の URL はこのファイルに書く
     'script.js',
     'style.css',
     'favicon.svg',

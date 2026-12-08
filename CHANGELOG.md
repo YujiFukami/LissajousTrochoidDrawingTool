@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0 - 2026-12-08
+
+- Added an English version: `/en/` (drawing app) and `/en/Guide` (guide, parameters, examples, FAQ), written for English search ("online spirograph", "mandala generator", "string art", SVG for pen plotters / laser cutters). `script.js` picks its messages from `<html lang>` (`L(ja, en)`); the share URL and tweet text follow the page language. hreflang (ja / en / x-default = en) on both versions and in `sitemap.xml`. Article, Learning and Version stay Japanese.
+- Added a "日本語｜English" switch next to the title (app) and in the guide nav. On the app it keeps the current pattern (`?R=…`).
+- Added the how-to video (YouTube): `howto-video.js` holds the video URL in one place. It shows a "遊び方動画 / How-to video" button in the app link bar (plays in a modal) and a video section at the top of both guides. The player loads youtube-nocookie only after a click; English pages turn on English captions. VideoObject structured data on both guides; FAQPage on the English guide.
+- `vendor/mp4-muxer.js` is now loaded with a path that also works from `/en/`.
+- Local server (`app.js`): `/en/` serves `en/index.html`; added the `.webp` MIME type.
+
 ## 1.6.0 - 2026-12-08
 
 - Redesigned the panel buttons: 操作 / 色 / 出力と共有 are compact tool bars (icon left, short label right) placed on the section heading row, so the whole panel fits on a desktop screen without scrolling, (random buttons green, others white). Animation: gray "開始に設定" / "終了に設定" buttons that show a check when set, on the heading row, and one dark player bar (labeled "開始に戻る", play, stop, labeled "終了に戻る", progress slider, percent, and the last action message). The X share button uses the current X logo.

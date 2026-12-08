@@ -20,6 +20,7 @@ const MIME_TYPES = {
     '.png': 'image/png',
     '.jpg': 'image/jpeg',
     '.jpeg': 'image/jpeg',
+    '.webp': 'image/webp',
     '.ico': 'image/x-icon',
     '.txt': 'text/plain; charset=utf-8',
     '.xml': 'application/xml; charset=utf-8',
@@ -65,8 +66,9 @@ function sendFile(res, filePath) {
 function resolvePublicPath(urlPath) {
     const pathname = decodeURIComponent(urlPath.split('?')[0]);
     let normalizedPath = toCanonicalPath(pathname);
-    if (normalizedPath === '/') {
-        normalizedPath = '/index.html';
+    if (normalizedPath.endsWith('/')) {
+        // / → index.html、/en/ → en/index.html（英語版）
+        normalizedPath += 'index.html';
     } else if (!path.extname(normalizedPath)) {
         normalizedPath += '.html';
     }

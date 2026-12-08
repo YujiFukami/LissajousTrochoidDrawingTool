@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        // 旧アドレス（Render の静的サイト）で開かれたら、新しいアドレスの同じページへ移る
+        if (/\.onrender\.com$/i.test(location.hostname)) {
+            location.replace('https://mandala.softex-celware.com/en/Guide' + location.search + location.hash);
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Use Mandala Extreme – Online Spirograph, Mandala &amp; String Art Generator</title>
+    <meta name="description" content="How to use Mandala Extreme, a free online spirograph and mandala generator. Learn what the 7 parameters do, how to draw string art style mandalas, and how to export SVG for pen plotters and laser cutters. With examples and FAQ.">
+    <link rel="canonical" href="https://mandala.softex-celware.com/en/Guide">
+    <link rel="alternate" hreflang="ja" href="https://mandala.softex-celware.com/Guide">
+    <link rel="alternate" hreflang="en" href="https://mandala.softex-celware.com/en/Guide">
+    <link rel="alternate" hreflang="x-default" href="https://mandala.softex-celware.com/en/Guide">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="theme-color" content="#137349">
+    <meta property="og:site_name" content="Mandala Extreme">
+    <meta property="og:title" content="How to Use Mandala Extreme – Free Online Spirograph &amp; Mandala Generator">
+    <meta property="og:description" content="Guide, parameters and examples for a free browser tool that draws spirograph-style mandalas and string art patterns.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mandala.softex-celware.com/en/Guide">
+    <meta property="og:image" content="https://mandala.softex-celware.com/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How to Use Mandala Extreme – Online Spirograph &amp; Mandala Generator">
+    <meta name="twitter:image" content="https://mandala.softex-celware.com/og.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      "name": "How to use Mandala Extreme – free online spirograph & mandala generator",
+      "description": "A quick tour of Mandala Extreme: get a random pattern with one click, tweak the values and colors, then save it as SVG, PNG or an MP4 video. Japanese narration with English subtitles.",
+      "thumbnailUrl": "https://i.ytimg.com/vi/wJBAlR2egM8/hqdefault.jpg",
+      "uploadDate": "2026-12-08T15:00:00+09:00",
+      "duration": "PT1M17S",
+      "contentUrl": "https://www.youtube.com/watch?v=wJBAlR2egM8",
+      "embedUrl": "https://www.youtube.com/embed/wJBAlR2egM8",
+      "inLanguage": "ja"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "Is Mandala Extreme free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every feature is free and there is no sign-up or install. It runs in your web browser."}},
+        {"@type": "Question", "name": "Is it the same as a Spirograph?", "acceptedAnswer": {"@type": "Answer", "text": "The curves a Spirograph toy draws are hypotrochoids, and they are the base of this tool. Mandala Extreme adds Lissajous motion on top, so it can draw patterns a Spirograph alone cannot."}},
+        {"@type": "Question", "name": "Can I draw string art patterns?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Set a and b to 1 and D to a large value (8–20) so the points sit on a circle. M is the number of nails and N is how many nails the thread skips. A very thin line (about 0.01) gives a woven thread look."}},
+        {"@type": "Question", "name": "Can I use the SVG with a pen plotter, laser cutter or Cricut?", "acceptedAnswer": {"@type": "Answer", "text": "The SVG is a vector file, so it scales without losing quality. Turn off Label before saving, and remove the background and frame rectangles in your editor (for example Inkscape) before plotting or cutting."}}
+      ]
+    }
+    </script>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../howto-video.js" defer></script>
+</head>
+<body class="guide-page">
+    <article id="about" class="about">
+        <nav class="guide-nav">
+            <a class="guide-back" href="./">← Open the drawing tool</a>
+            <span class="lang-switch" role="group" aria-label="Language">
+                <a href="../Guide" hreflang="ja" lang="ja">日本語</a>
+                <span aria-hidden="true">|</span>
+                <a href="Guide" hreflang="en" aria-current="page">English</a>
+            </span>
+        </nav>
+        <section class="about-section">
+            <h1 class="guide-title">How to Use Mandala Extreme – Online Spirograph &amp; Mandala Generator</h1>
+            <h2>What is Mandala Extreme?</h2>
+            <p>Mandala Extreme is a free <strong>online spirograph</strong> and <strong>mandala generator</strong>. It combines the curves a Spirograph draws (<strong>hypotrochoids</strong>, a kind of trochoid) with <strong>Lissajous curves</strong> to create mandala-like geometric patterns. It runs in your browser – no install, no account.</p>
+            <p>Change any of the 7 values a little and the pattern turns into petals, stars, meshes or swirls. Save the ones you like as SVG, PNG or JPG, or share them with a link. People use it for math lessons, design assets, wallpapers, coloring pages and generative art.</p>
+            <p>With a very thin line, the places where lines overlap look darker, so you can also draw patterns that look like <strong>string art</strong> (thread wound around nails placed in a circle).</p>
+        </section>
+
+        <section class="about-section howto-video-section" hidden>
+            <h2>How-to video</h2>
+            <p>New here? This short video shows the whole flow (Japanese narration with English subtitles).</p>
+            <div class="howto-video-slot"></div>
+        </section>
+
+        <section class="about-section">
+            <h2>How to use</h2>
+            <ol>
+                <li>Press <strong>Random</strong> (the dice button) under Tools. It picks values that tend to make beautiful patterns. Press it a few times to explore.</li>
+                <li>When you find a pattern you like, move the <strong>R, r, D, N, a, b and M</strong> sliders (or type values) little by little to shape it.</li>
+                <li>Use <strong>Random colors</strong> for a new color scheme, <strong>Black on white</strong> or <strong>White on black</strong> for monochrome, or pick the inner, outer and line colors and the line width yourself. A very thin line builds up where lines overlap, giving a delicate, pencil-like look.</li>
+                <li>Switch the drawing style with <strong>Lines</strong>, <strong>Fill + lines</strong> and <strong>Fill only</strong> under Colors. The fill alternates like a checkerboard where lines cross. You can choose the fill color and opacity.</li>
+                <li>Scroll the mouse wheel or pinch on the drawing to zoom in on the details (up to 10000%).</li>
+                <li>Save as <strong>SVG, JPG or PNG</strong>, or press <strong>Share</strong> (the X logo) to share a link. Opening the link shows exactly the same pattern.</li>
+                <li>Set two patterns with <strong>Set start</strong> and <strong>Set end</strong>, then press <strong>Play</strong> (▶) to watch one morph smoothly into the other. <strong>Video</strong> under Export &amp; share saves that animation as an MP4. <strong>Auto show</strong> goes full screen and keeps changing the pattern slowly by itself (Esc to exit).</li>
+            </ol>
+        </section>
+
+        <section class="about-section">
+            <h2>What the 7 parameters do</h2>
+            <dl class="param-list">
+                <dt>R</dt><dd>Radius of the fixed outer circle. Its ratio to r decides how the spirograph part repeats and closes.</dd>
+                <dt>r</dt><dd>Radius of the circle rolling inside. R−r sets how far the center travels, and (R−r)/r sets how fast the inner circle turns.</dd>
+                <dt>D</dt><dd>Sets where the pen sits on the rolling circle (distance from its center = r/D). Smaller values swing far out; larger values stay round and calm.</dd>
+                <dt>N</dt><dd>The step. The cycle is split into M angles, and the points are connected N steps at a time, so N changes the order of the lines and the whole look of the pattern.</dd>
+                <dt>a, b</dt><dd>Lissajous coefficients for the horizontal and vertical directions. a = b gives strong symmetry; a = −b tends to give a different symmetry from the opposite rotation.</dd>
+                <dt>M</dt><dd>How many points one cycle is split into (resolution). Higher is smoother, but means more points to compute.</dd>
+            </dl>
+            <p>The formulas and how each value affects the curve are explained (in Japanese) in <a href="../Article" hreflang="ja">The math behind Mandala Extreme</a> and the interactive <a href="../Learning" hreflang="ja">7-parameter viewer</a>.</p>
+        </section>
+
+        <section class="about-section">
+            <h2>Examples</h2>
+            <p>Click an image to open the drawing tool with those values and colors. Then nudge the values to grow your own pattern.</p>
+            <ul class="example-gallery">
+                <li><a href="./?R=9&amp;r=4&amp;D=20&amp;N=47&amp;a=1&amp;b=1&amp;M=101&amp;inner=0d1424&amp;outer=05070d&amp;line=ffd27a&amp;lw=0.01&amp;print=1"><img src="../examples/itokake-gold.webp" alt="String art style mandala with gold threads on a navy background" width="240" height="240" loading="lazy" decoding="async"><span>String art (gold)</span></a></li>
+                <li><a href="./?R=9&amp;r=4&amp;D=8&amp;N=37&amp;a=1&amp;b=1&amp;M=100&amp;inner=ffffff&amp;outer=eef3ff&amp;line=1a3a8a&amp;lw=0.008&amp;print=1"><img src="../examples/itokake-blue.webp" alt="String art style pattern with blue threads on white" width="240" height="240" loading="lazy" decoding="async"><span>String art (blue)</span></a></li>
+                <li><a href="./?R=9&amp;r=4&amp;D=0.71&amp;N=21&amp;a=6.911&amp;b=-6.911&amp;M=344&amp;inner=ffffff&amp;outer=ffffff&amp;line=000000&amp;lw=0.02&amp;print=1"><img src="../examples/first.webp" alt="Round mandala made of thin overlapping black lines" width="240" height="240" loading="lazy" decoding="async"><span>The default pattern</span></a></li>
+                <li><a href="./?R=17&amp;r=8&amp;D=3.43&amp;N=31&amp;a=5&amp;b=5&amp;M=527&amp;inner=ffffff&amp;outer=ffffff&amp;line=000000&amp;lw=0.02&amp;print=1"><img src="../examples/star-mesh.webp" alt="Stars overlapping like a mesh" width="240" height="240" loading="lazy" decoding="async"><span>Star mesh</span></a></li>
+                <li><a href="./?R=11&amp;r=5&amp;D=2&amp;N=29&amp;a=1&amp;b=1&amp;M=60&amp;inner=0d1424&amp;outer=05070d&amp;line=ffd27a&amp;lw=0.02&amp;print=1"><img src="../examples/gold-flower.webp" alt="Gold spirograph flower on a navy background" width="240" height="240" loading="lazy" decoding="async"><span>Gold flower</span></a></li>
+                <li><a href="./?R=25&amp;r=11&amp;D=2.2&amp;N=19&amp;a=4&amp;b=4&amp;M=840&amp;inner=fff0f5&amp;outer=ffd0e0&amp;line=a01050&amp;lw=0.006&amp;print=1"><img src="../examples/pink-ring.webp" alt="Ring of thin overlapping pink lines" width="240" height="240" loading="lazy" decoding="async"><span>Pink ring</span></a></li>
+                <li><a href="./?R=13&amp;r=6&amp;D=1.1&amp;N=7&amp;a=2&amp;b=2&amp;M=64&amp;inner=ffffff&amp;outer=ffffff&amp;line=c0392b&amp;lw=0.015&amp;print=1"><img src="../examples/red-petals.webp" alt="Overlapping petals drawn with thin red lines" width="240" height="240" loading="lazy" decoding="async"><span>Red petals</span></a></li>
+                <li><a href="./?R=16&amp;r=7&amp;D=0.9&amp;N=11&amp;a=8&amp;b=-8&amp;M=480&amp;inner=1a0a2a&amp;outer=05010a&amp;line=ff9ad5&amp;lw=0.006&amp;print=1"><img src="../examples/purple-glow.webp" alt="Glowing thin lines on a dark purple background" width="240" height="240" loading="lazy" decoding="async"><span>Purple glow</span></a></li>
+            </ul>
+        </section>
+
+        <section class="about-section">
+            <h2>FAQ</h2>
+            <h3>Is Mandala Extreme free?</h3>
+            <p>Yes. Every feature is free and there is no sign-up or install. It runs in your web browser.</p>
+            <h3>Does it work on a phone or tablet?</h3>
+            <p>Yes. In portrait mode the drawing is on top and the controls are below. Pinch to zoom and drag to move.</p>
+            <h3>Is it the same as a Spirograph?</h3>
+            <p>The curves a Spirograph toy draws (a gear rolling inside a ring) are called hypotrochoids, and they are the base of this tool. Mandala Extreme adds Lissajous motion on top, so it can draw patterns a Spirograph alone cannot.</p>
+            <h3>Can I draw string art patterns?</h3>
+            <p>Yes. Click one of the “String art” examples to start from those settings. With a and b set to 1 and D large (8–20), the points sit on a circle: M is the number of nails and N is how many nails the thread skips. A very thin line (about 0.01) gives a woven thread look. It is also handy for planning a real string art piece and its colors.</p>
+            <h3>Can I use the SVG with a pen plotter, laser cutter or Cricut?</h3>
+            <p>The SVG is a vector file, so it scales without losing quality. Turn off <strong>Label</strong> before saving so the values are not printed, and remove the background and frame rectangles in your editor (for example Inkscape) before plotting or cutting. Use <strong>Lines</strong> mode for line work.</p>
+            <h3>Can I fill the inside of the curve?</h3>
+            <p>Yes. Press <strong>Fill + lines</strong> under Colors: like the even-odd rule, areas where lines cross alternate between filled and empty. <strong>Fill only</strong> hides the lines. If the curve does not return to its start, a line from the last point back to the first closes it before filling.</p>
+            <h3>Can I make a video or GIF-like animation?</h3>
+            <p>Yes. Set a start and an end pattern, then press <strong>Video</strong> to save the morphing animation as an MP4 (in Chrome or Edge on a computer).</p>
+        </section>
+
+        <p class="guide-cta"><a class="guide-back" href="./">Try drawing a pattern →</a></p>
+
+        <footer class="about-footer">
+            <p>Made by <a href="https://www.softex-celware.com/">SOFTEX-CELWARE</a> (<a href="https://twitter.com/aero_iki">@aero_iki</a>) | <a href="../Version" hreflang="ja">Version history (Japanese)</a> | <a href="https://github.com/YujiFukami/LissajousTrochoidDrawingTool">Source code (GitHub)</a></p>
+        </footer>
+    </article>
+</body>
+</html>

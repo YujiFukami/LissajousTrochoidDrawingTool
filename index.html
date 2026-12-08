@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+    <script>
+        // 旧アドレス（Render の静的サイト）で開かれたら、新しいアドレスの同じページへ移る（数値の ?R=… も引き継ぐ）
+        if (/\.onrender\.com$/i.test(location.hostname)) {
+            location.replace('https://mandala.softex-celware.com/' + location.search + location.hash);
+        }
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="曼荼羅エクストリームは、リサージュ曲線とトロコイド曲線（スピログラフの曲線）を組み合わせて、曼荼羅のような幾何学模様をブラウザで描ける無料の作図ツールです。7つの数値と色を変えるだけで模様が変わり、SVG・PNG・JPGで保存、URLで共有、アニメーション再生ができます。インストール不要。">

@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+    <script>
+        // 旧アドレス（Render の静的サイト）で開かれたら、新しいアドレスの同じページへ移る（数値の ?R=… も引き継ぐ）
+        if (/\.onrender\.com$/i.test(location.hostname)) {
+            location.replace('https://mandala.softex-celware.com/Version' + location.search + location.hash);
+        }
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>バージョン情報 - 曼荼羅エクストリーム</title>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <script>
+        // 旧アドレス（Render の静的サイト）で開かれたら、新しいアドレスの同じページへ移る（数値の ?R=… も引き継ぐ）
+        if (/\.onrender\.com$/i.test(location.hostname)) {
+            location.replace('https://mandala.softex-celware.com/' + location.search + location.hash);
+        }
+    </script>
+    <meta http-equiv="refresh" content="0; url=https://mandala.softex-celware.com/">
+    <link rel="canonical" href="https://mandala.softex-celware.com/">
+    <meta name="robots" content="noindex">
+    <title>曼荼羅エクストリームは新しいアドレスへ移りました</title>
+</head>
+<body>
+    <!-- 旧アドレス（Render）の /Top のためだけに残しているページ。Cloudflare Pages には載せない（/Top は _redirects で / へ） -->
+    <p>曼荼羅エクストリームは <a href="https://mandala.softex-celware.com/">https://mandala.softex-celware.com/</a> へ移りました。</p>
+</body>
+</html>

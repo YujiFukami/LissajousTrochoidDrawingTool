@@ -4,7 +4,8 @@
 
 - Moved hosting from Render to Cloudflare Pages at `https://mandala.softex-celware.com/`.
 - Made `/` the single canonical URL for the drawing page (renamed `Top.html` to `index.html`; `/Top` and `/Top.html` redirect to `/` with the query string kept).
-- Changed `app.js` so requests to the old `*.onrender.com` host get a 301 redirect to the new domain with the path and query kept. Locally it still serves the files, with clean URLs like Cloudflare Pages.
+- The old Render service turned out to be a Static Site (so `app.js` does not run there). Each page now has a small script that moves visitors on `*.onrender.com` to the same page on the new domain with the query kept, and `Top.html` is kept only for Render's `/Top` (not deployed to Cloudflare Pages).
+- Changed `app.js` (local server) to serve clean URLs like Cloudflare Pages and to 301 the old host if it is ever run as a Node service.
 - Added a crawlable "about" section under the drawing app: what the tool is, how to use it, the meaning of the 7 parameters, examples, and FAQ.
 - Added canonical URLs and OGP tags to `Article`, `Learning`, and `Version`, and switched internal links to clean URLs.
 - Added a 1200x630 `og.png` share image and switched the Twitter card to `summary_large_image`.

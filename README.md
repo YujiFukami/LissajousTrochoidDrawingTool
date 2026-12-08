@@ -79,7 +79,8 @@ npm.cmd run deploy
 - `mandala-extreme.pages.dev` は `_headers` で検索に載せない（noindex）
 - `/Top`・`/Top.html` は `_redirects` で `/` へ転送
 - 公開するファイルを増やしたら `scripts/build-dist.js` の一覧に足す
-- Render（旧アドレス）は `app.js` が新アドレスへ 301 転送するだけになっている
+- Render（旧アドレス）は静的サイトなので `app.js` は動かない。各ページの頭の小さなスクリプトが、onrender.com で開かれたら新アドレスの同じページへ移す（`?R=…` も引き継ぐ）。`Top.html` は Render の `/Top` のためだけに残している（Cloudflare には載せない）
+- 検索エンジン向けにきちんと 301 にしたいときは、Render の画面（Redirects/Rewrites）で `/*` → `https://mandala.softex-celware.com/:splat`（301）を設定する
 
 ## GitHubへpushする場合
 

@@ -1,10 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://mandala.softex-celware.com/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://mandala.softex-celware.com/Guide</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image><image:loc>https://mandala.softex-celware.com/examples/first.webp</image:loc></image:image>
+    <image:image><image:loc>https://mandala.softex-celware.com/examples/gold-flower.webp</image:loc></image:image>
+    <image:image><image:loc>https://mandala.softex-celware.com/examples/itokake-blue.webp</image:loc></image:image>
+    <image:image><image:loc>https://mandala.softex-celware.com/examples/itokake-gold.webp</image:loc></image:image>
+    <image:image><image:loc>https://mandala.softex-celware.com/examples/pink-ring.webp</image:loc></image:image>
+    <image:image><image:loc>https://mandala.softex-celware.com/examples/purple-glow.webp</image:loc></image:image>
+    <image:image><image:loc>https://mandala.softex-celware.com/examples/red-petals.webp</image:loc></image:image>
+    <image:image><image:loc>https://mandala.softex-celware.com/examples/star-mesh.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://mandala.softex-celware.com/Article</loc>

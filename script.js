@@ -1,6 +1,6 @@
 const AppConfig = {
     appName: '曼荼羅エクストリーム',
-    version: '1.5.0',
+    version: '1.6.0',
     shareUrl: 'https://mandala.softex-celware.com/',
     developerUrl: 'https://www.softex-celware.com/',
     authorHandle: '@aero_iki',
@@ -84,7 +84,12 @@ const DOM = {
             outer: document.getElementById('outerColor'),
             line: document.getElementById('lineColor'),
             lineWidth: document.getElementById('lineWidth'),
-            lineWidthDisplay: document.getElementById('lineWidthDisplay')
+            lineWidthDisplay: document.getElementById('lineWidthDisplay'),
+            fillMode: document.getElementById('fillMode'),
+            fill: document.getElementById('fillColor'),
+            fillOpacity: document.getElementById('fillOpacity'),
+            fillOpacityDisplay: document.getElementById('fillOpacityDisplay'),
+            lineVisible: document.getElementById('lineVisible')
         };
 
         this.controls = {
@@ -225,7 +230,9 @@ class ParameterManager {
                 inner: DOM.colors.inner.value,
                 outer: DOM.colors.outer.value,
                 line: DOM.colors.line.value,
-                lineWidth: ParameterManager.parseValue(DOM.colors.lineWidth.value)
+                lineWidth: ParameterManager.parseValue(DOM.colors.lineWidth.value),
+                fill: FillManager.get(),
+                lineVisible: DOM.colors.lineVisible.checked
             }
         };
     }
@@ -274,6 +281,8 @@ class ParameterManager {
                 DOM.colors.lineWidth.value = lineWidth;
                 DOM.colors.lineWidthDisplay.value = lineWidth;
             }
+            if (state.colors.fill) FillManager.set(state.colors.fill);
+            if (state.colors.lineVisible !== undefined) DOM.colors.lineVisible.checked = state.colors.lineVisible;
         }
     }
 
@@ -293,6 +302,8 @@ class ParameterManager {
         const lineWidth = ParameterManager.formatDisplayNumber(state.colors.lineWidth);
         DOM.colors.lineWidth.value = lineWidth;
         DOM.colors.lineWidthDisplay.value = lineWidth;
+        if (state.colors.fill) FillManager.set(state.colors.fill);
+        if (state.colors.lineVisible !== undefined) DOM.colors.lineVisible.checked = state.colors.lineVisible;
     }
 
     static formatDisplayNumber(value) {
@@ -536,6 +547,19 @@ class UrlStateManager {
             }
         }
 
+        const fillMode = searchParams.get('fill');
+        if (FillManager.modes.includes(fillMode)) {
+            const fill = { mode: fillMode };
+            const fillColor = searchParams.get('fc');
+            if (fillColor && ColorManager.isValidHex(fillColor)) fill.color = ColorManager.normalizeHex(fillColor);
+            if (searchParams.has('fo')) fill.opacity = ParameterManager.parseValue(searchParams.get('fo'));
+            FillManager.set(fill);
+        }
+
+        if (searchParams.has('ln')) {
+            DOM.colors.lineVisible.checked = searchParams.get('ln') !== '0';
+        }
+
         if (searchParams.has('print')) {
             DOM.controls.printParameters.checked = searchParams.get('print') !== '0';
         }
@@ -571,6 +595,15 @@ class UrlStateManager {
         url.searchParams.set('outer', DOM.colors.outer.value.replace('#', ''));
         url.searchParams.set('line', DOM.colors.line.value.replace('#', ''));
         url.searchParams.set('lw', UrlStateManager.formatNumber(ParameterManager.parseValue(DOM.colors.lineWidth.value)));
+        const fill = FillManager.get();
+        if (fill.mode !== 'none') {
+            url.searchParams.set('fill', fill.mode);
+            url.searchParams.set('fc', fill.color.replace('#', ''));
+            url.searchParams.set('fo', UrlStateManager.formatNumber(fill.opacity));
+        }
+        if (!DOM.colors.lineVisible.checked) {
+            url.searchParams.set('ln', '0');
+        }
         url.searchParams.set('print', DOM.controls.printParameters.checked ? '1' : '0');
 
         return url.toString();
@@ -587,6 +620,79 @@ class UrlStateManager {
 
     static formatNumber(value) {
         return Number(value).toFixed(4).replace(/\.?0+$/, '');
+    }
+}
+
+// 塗りつぶしの設定（塗り方・色・濃さ）
+class FillManager {
+    static modes = ['none', 'evenodd'];
+
+    static get() {
+        const mode = FillManager.modes.includes(DOM.colors.fillMode.value) ? DOM.colors.fillMode.value : 'none';
+        const opacity = Math.max(0, Math.min(100, ParameterManager.parseValue(DOM.colors.fillOpacity.value)));
+        return { mode, color: DOM.colors.fill.value, opacity };
+    }
+
+    static set(fill) {
+        if (!fill) return;
+        if (FillManager.modes.includes(fill.mode)) DOM.colors.fillMode.value = fill.mode;
+        if (fill.color) DOM.colors.fill.value = fill.color;
+        if (fill.opacity !== undefined && Number.isFinite(fill.opacity)) {
+            const opacity = String(Math.round(Math.max(0, Math.min(100, fill.opacity))));
+            DOM.colors.fillOpacity.value = opacity;
+            DOM.colors.fillOpacityDisplay.value = opacity;
+        }
+    }
+
+    // 描き方のボタン（線のみ／塗りつぶし（線あり）／塗りつぶし（線なし））
+    static setupButtons() {
+        document.querySelectorAll('.fill-style-button').forEach((button) => {
+            button.addEventListener('click', () => {
+                DOM.colors.fillMode.value = button.dataset.fill;
+                DOM.colors.lineVisible.checked = button.dataset.line === '1';
+                DrawingController.updateAndDraw();
+            });
+        });
+
+        // 線のみのときに塗り色・濃さを触ったら、塗りつぶし（線あり）に切り替える
+        const switchToFill = () => {
+            if (DOM.colors.fillMode.value === 'none') {
+                DOM.colors.fillMode.value = 'evenodd';
+                DOM.colors.lineVisible.checked = true;
+            }
+        };
+        [DOM.colors.fill, DOM.colors.fillOpacity, DOM.colors.fillOpacityDisplay].forEach((input) => {
+            input.addEventListener('input', switchToFill, true);
+        });
+    }
+
+    // 線を描くか（塗りつぶしなしのときは、線を消すと何も描かれないので必ず描く）
+    static isLineVisible() {
+        return DOM.colors.lineVisible.checked || FillManager.get().mode === 'none';
+    }
+
+    // 今の描き方のボタンを選んだ見た目にする
+    static syncButtons() {
+        const fill = DOM.colors.fillMode.value === 'evenodd' ? 'evenodd' : 'none';
+        const line = DOM.colors.lineVisible.checked ? '1' : '0';
+        // 線のみ＋線なしは描く物が無いので「線のみ」として扱う
+        const effectiveLine = fill === 'none' ? '1' : line;
+        document.querySelectorAll('.fill-style-button').forEach((button) => {
+            const active = button.dataset.fill === fill && button.dataset.line === effectiveLine;
+            button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('.fill-setting').forEach((element) => {
+            element.classList.toggle('is-inactive', fill === 'none');
+        });
+    }
+
+    // 色おまかせ：線の色と外側の色の中間を少しずらした色にする（塗り方と濃さは変えない）。
+    // 明るい内側・暗い外側のどちらの上でも、線とも背景とも見分けがつきやすい。
+    static randomizeColor() {
+        const line = ColorManager.hexToRgb(DOM.colors.line.value);
+        const outer = ColorManager.hexToRgb(DOM.colors.outer.value);
+        const mixed = line.map((value, index) => Math.round(value * 0.55 + outer[index] * 0.45));
+        DOM.colors.fill.value = ColorManager.rgbToHex(ColorManager.jitterRgb(mixed, 25));
     }
 }
 
@@ -608,7 +714,10 @@ class SVGRenderer {
         const svg = SVGRenderer.createSVG(dimensions);
 
         SVGRenderer.drawBackground(svg, dimensions);
-        SVGRenderer.drawCurve(svg, points, dimensions);
+        SVGRenderer.drawFill(svg, points, dimensions);
+        if (FillManager.isLineVisible()) {
+            SVGRenderer.drawCurve(svg, points, dimensions);
+        }
 
         const printText = DOM.controls.printParameters.checked
             ? SVGRenderer.drawParameterText(svg, dimensions, params)
@@ -625,9 +734,12 @@ class SVGRenderer {
                 line: DOM.colors.line.value
             },
             lineCssWidth: SVGRenderer.resolveStrokeWidth(ParameterManager.parseValue(DOM.colors.lineWidth.value)),
+            fill: FillManager.get(),
+            lineVisible: FillManager.isLineVisible(),
             printText
         };
 
+        FillManager.syncButtons();
         CanvasRenderer.ensureViewCanvas();
         ZoomPanManager.initialize(svg, {
             preserveView: shouldPreserveView,
@@ -723,6 +835,22 @@ class SVGRenderer {
         border.setAttribute('stroke-width', '2');
 
         svg.append(background, border);
+    }
+
+    // 塗りつぶし（線の下に敷く）。polygon は最後の点から始点へ自動で閉じる
+    static drawFill(svg, points, dimensions) {
+        const fill = FillManager.get();
+        if (fill.mode === 'none' || fill.opacity <= 0) return;
+
+        const polygon = document.createElementNS(AppConfig.svgNS, 'polygon');
+        polygon.setAttribute('points', points
+            .map((point) => `${point.x * dimensions.scale + dimensions.offsetX},${point.y * dimensions.scale + dimensions.offsetY}`)
+            .join(' '));
+        polygon.setAttribute('fill', fill.color);
+        polygon.setAttribute('fill-rule', fill.mode);
+        polygon.setAttribute('fill-opacity', String(fill.opacity / 100));
+        polygon.setAttribute('stroke', 'none');
+        svg.appendChild(polygon);
     }
 
     static drawCurve(svg, points, dimensions) {
@@ -824,11 +952,11 @@ class CanvasRenderer {
 
     // 今の表示範囲を、指定した大きさの画像に描く（PNG/JPG の保存用）。
     // 線の太さは、画面で見えている太さと同じ割合にする。
-    static renderToCanvas(width, height) {
+    static renderToCanvas(width, height, targetCanvas = null) {
         const drawing = AppState.drawing;
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
+        const canvas = targetCanvas || document.createElement('canvas');
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
         if (!drawing) return canvas;
 
         const view = CanvasRenderer.getViewCanvas();
@@ -864,7 +992,10 @@ class CanvasRenderer {
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, width, height);
 
-        CanvasRenderer.strokeSegments(ctx, drawing.points, drawing.colors.line, linePixelWidth / k);
+        CanvasRenderer.fillCurve(ctx, drawing.points, drawing.fill);
+        if (drawing.lineVisible) {
+            CanvasRenderer.strokeSegments(ctx, drawing.points, drawing.colors.line, linePixelWidth / k);
+        }
 
         // 枠
         ctx.strokeStyle = '#000';
@@ -886,6 +1017,23 @@ class CanvasRenderer {
         }
 
         ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
+    // 曲線全体を1つの図形として塗る（最後の点から始点へ線を足して閉じる）
+    static fillCurve(ctx, points, fill) {
+        if (!fill || fill.mode === 'none' || !(fill.opacity > 0) || points.length < 6) return;
+
+        ctx.beginPath();
+        ctx.moveTo(points[0], points[1]);
+        for (let i = 2; i < points.length; i += 2) {
+            ctx.lineTo(points[i], points[i + 1]);
+        }
+        ctx.closePath();
+        ctx.save();
+        ctx.globalAlpha = Math.min(fill.opacity, 100) / 100;
+        ctx.fillStyle = fill.color;
+        ctx.fill(fill.mode);
+        ctx.restore();
     }
 
     // 1区間ずつ別々に描く。1本のパスにまとめると重なっても濃くならないため。
@@ -1042,8 +1190,23 @@ class AnimationManager {
                 inner: AnimationManager.interpolateHex(start.colors.inner, end.colors.inner, progress),
                 outer: AnimationManager.interpolateHex(start.colors.outer, end.colors.outer, progress),
                 line: AnimationManager.interpolateHex(start.colors.line, end.colors.line, progress),
-                lineWidth: AnimationManager.lerp(start.colors.lineWidth, end.colors.lineWidth, progress)
+                lineWidth: AnimationManager.lerp(start.colors.lineWidth, end.colors.lineWidth, progress),
+                fill: AnimationManager.interpolateFill(start.colors.fill, end.colors.fill, progress),
+                lineVisible: progress < 0.5 ? start.colors.lineVisible : end.colors.lineVisible
             }
+        };
+    }
+
+    // 塗り：色と濃さはなめらかに変え、塗り方は途中で切り替える。片方が「なし」なら濃さ 0 から／0 へ
+    static interpolateFill(start, end, progress) {
+        if (!start || !end) return start || end;
+        if (start.mode === 'none' && end.mode === 'none') return start;
+        const startOpacity = start.mode === 'none' ? 0 : start.opacity;
+        const endOpacity = end.mode === 'none' ? 0 : end.opacity;
+        return {
+            mode: start.mode === 'none' ? end.mode : (end.mode === 'none' || progress < 0.5 ? start.mode : end.mode),
+            color: AnimationManager.interpolateHex(start.color, end.color, progress),
+            opacity: AnimationManager.lerp(startOpacity, endOpacity, progress)
         };
     }
 
@@ -1062,11 +1225,19 @@ class AnimationManager {
     static updateStatus(extraText = '') {
         const startText = AnimationManager.startState ? '設定済み' : '未設定';
         const endText = AnimationManager.endState ? '設定済み' : '未設定';
-        DOM.controls.animation.status.textContent = `開始: ${startText} / 終了: ${endText}${extraText ? ` / ${extraText}` : ''}`;
+        const fullText = `開始: ${startText} / 終了: ${endText}${extraText ? ` / ${extraText}` : ''}`;
+        // 設定済みかどうかはボタンのチェックで分かるので、直前の操作の結果があればそれだけを短く出す
+        DOM.controls.animation.status.textContent = extraText || `開始: ${startText} / 終了: ${endText}`;
+        DOM.controls.animation.status.title = fullText;
+        // 設定済みのボタンに印を付ける
+        DOM.controls.animation.setStart.classList.toggle('is-set', Boolean(AnimationManager.startState));
+        DOM.controls.animation.setEnd.classList.toggle('is-set', Boolean(AnimationManager.endState));
     }
 
     static updateProgressControl() {
         DOM.controls.animation.progress.value = Math.round(AnimationManager.progress * 100);
+        const percent = document.getElementById('animation-percent');
+        if (percent) percent.textContent = `${Math.round(AnimationManager.progress * 100)}%`;
     }
 }
 
@@ -1245,6 +1416,631 @@ class FileExportManager {
     }
 }
 
+// アニメーション（開始→終了）を MP4 の動画にして保存する。
+// 1コマずつ描いて WebCodecs で圧縮するので、模様が重くてもコマは飛ばない（作るのに時間がかかるだけ）。
+class VideoExportManager {
+    static size = 1080;
+    static fps = 30;
+    static bitrate = 12_000_000;
+    static running = false;
+    static cancelled = false;
+    static muxerPromise = null;
+
+    static loadMuxer() {
+        if (window.Mp4Muxer) return Promise.resolve(window.Mp4Muxer);
+        if (!VideoExportManager.muxerPromise) {
+            VideoExportManager.muxerPromise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'vendor/mp4-muxer.js';
+                script.onload = () => resolve(window.Mp4Muxer);
+                script.onerror = () => {
+                    VideoExportManager.muxerPromise = null;
+                    reject(new Error('動画の部品を読み込めませんでした'));
+                };
+                document.head.appendChild(script);
+            });
+        }
+        return VideoExportManager.muxerPromise;
+    }
+
+    // 使える圧縮の形を選ぶ（H.264 を優先。X などにそのまま載せられるため）
+    static async pickCodec(width, height) {
+        const candidates = [
+            { encoder: 'avc1.640032', muxer: 'avc' },
+            { encoder: 'avc1.4d0032', muxer: 'avc' },
+            { encoder: 'avc1.42e032', muxer: 'avc' },
+            { encoder: 'vp09.00.40.08', muxer: 'vp9' }
+        ];
+        for (const candidate of candidates) {
+            const config = {
+                codec: candidate.encoder,
+                width,
+                height,
+                bitrate: VideoExportManager.bitrate,
+                framerate: VideoExportManager.fps
+            };
+            if (candidate.muxer === 'avc') config.avc = { format: 'avc' };
+            try {
+                const support = await VideoEncoder.isConfigSupported(config);
+                if (support.supported) return { config, muxerCodec: candidate.muxer };
+            } catch (error) {
+                // 次の候補へ
+            }
+        }
+        return null;
+    }
+
+    static showDialog(text, { cancellable = false, closable = false } = {}) {
+        let dialog = document.getElementById('video-export-dialog');
+        if (!dialog) {
+            dialog = document.createElement('div');
+            dialog.id = 'video-export-dialog';
+            dialog.className = 'video-export-dialog';
+            dialog.setAttribute('role', 'status');
+            dialog.innerHTML = '<div class="video-export-box"><p class="video-export-text"></p>'
+                + '<div class="video-export-bar"><span></span></div>'
+                + '<button type="button" class="video-export-cancel">やめる</button>'
+                + '<button type="button" class="video-export-close">閉じる</button></div>';
+            dialog.querySelector('.video-export-cancel').addEventListener('click', () => {
+                VideoExportManager.cancelled = true;
+            });
+            dialog.querySelector('.video-export-close').addEventListener('click', () => {
+                dialog.hidden = true;
+            });
+            document.body.appendChild(dialog);
+        }
+        dialog.hidden = false;
+        dialog.querySelector('.video-export-text').textContent = text;
+        dialog.querySelector('.video-export-cancel').hidden = !cancellable;
+        dialog.querySelector('.video-export-close').hidden = !closable;
+        dialog.querySelector('.video-export-bar').hidden = !cancellable;
+        return dialog;
+    }
+
+    static setProgress(ratio) {
+        const bar = document.querySelector('#video-export-dialog .video-export-bar span');
+        if (bar) bar.style.width = `${Math.round(ratio * 100)}%`;
+    }
+
+    static hideDialog() {
+        const dialog = document.getElementById('video-export-dialog');
+        if (dialog) dialog.hidden = true;
+    }
+
+    static async export() {
+        if (VideoExportManager.running) return;
+        if (!AnimationManager.startState || !AnimationManager.endState) {
+            VideoExportManager.showDialog('動画にするには、先に「アニメーション」の「開始に設定」と「終了に設定」で、始まりと終わりの模様を決めてください。', { closable: true });
+            return;
+        }
+        if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') {
+            VideoExportManager.showDialog('このブラウザでは動画を作れません。パソコンの Chrome か Edge で開いてお試しください。', { closable: true });
+            return;
+        }
+
+        VideoExportManager.running = true;
+        VideoExportManager.cancelled = false;
+        AnimationManager.stop(false);
+
+        // 終わったら、押す前の模様と位置に戻す
+        const before = ParameterManager.getCurrentDrawingState();
+        const beforeProgress = AnimationManager.progress;
+        const size = VideoExportManager.size;
+        const fps = VideoExportManager.fps;
+        const frameCount = Math.max(2, Math.round(AnimationManager.getDurationMs() / 1000 * fps) + 1);
+        const filename = `${FileExportManager.generateFilename()}_anime.mp4`;
+        let encoder = null;
+
+        try {
+            VideoExportManager.showDialog('動画を作る準備をしています…', { cancellable: true });
+            const [Mp4Muxer, codec] = await Promise.all([
+                VideoExportManager.loadMuxer(),
+                VideoExportManager.pickCodec(size, size)
+            ]);
+            if (!codec) throw new Error('このブラウザでは MP4 の動画を作れません。パソコンの Chrome か Edge でお試しください。');
+
+            const muxer = new Mp4Muxer.Muxer({
+                target: new Mp4Muxer.ArrayBufferTarget(),
+                video: { codec: codec.muxerCodec, width: size, height: size, frameRate: fps },
+                fastStart: 'in-memory'
+            });
+            let encodeError = null;
+            encoder = new VideoEncoder({
+                output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+                error: (error) => { encodeError = error; }
+            });
+            encoder.configure(codec.config);
+
+            const canvas = document.createElement('canvas');
+            const frameDuration = 1_000_000 / fps;
+            for (let i = 0; i < frameCount; i += 1) {
+                if (VideoExportManager.cancelled) throw new Error('cancelled');
+                if (encodeError) throw encodeError;
+
+                const progress = i / (frameCount - 1);
+                AnimationManager.applyProgress(progress, `動画を作成中 ${Math.round(progress * 100)}%`);
+                CanvasRenderer.renderToCanvas(size, size, canvas);
+                const frame = new VideoFrame(canvas, { timestamp: Math.round(i * frameDuration), duration: Math.round(frameDuration) });
+                encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+                frame.close();
+
+                VideoExportManager.showDialog(`動画を作っています… ${i + 1} / ${frameCount} コマ`, { cancellable: true });
+                VideoExportManager.setProgress((i + 1) / frameCount);
+                // 画面の表示と「やめる」を受け付けるため、1コマごとに手を離す。圧縮が追いつくまで待つ
+                do {
+                    await new Promise((resolve) => setTimeout(resolve, 0));
+                } while (encoder.encodeQueueSize > 4 && !encodeError);
+            }
+
+            await encoder.flush();
+            if (encodeError) throw encodeError;
+            muxer.finalize();
+
+            const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.download = filename;
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60_000);
+
+            const seconds = ((frameCount - 1) / fps).toFixed(1);
+            const megabytes = (blob.size / 1024 / 1024).toFixed(1);
+            VideoExportManager.showDialog(`動画を保存しました（${size}×${size}・${seconds}秒・${megabytes}MB）。ダウンロードのフォルダを見てください。`, { closable: true });
+        } catch (error) {
+            if (error && error.message === 'cancelled') {
+                VideoExportManager.hideDialog();
+            } else {
+                console.error(error);
+                VideoExportManager.showDialog(`動画を作れませんでした。${error && error.message ? error.message : ''}`, { closable: true });
+            }
+        } finally {
+            if (encoder && encoder.state !== 'closed') {
+                try { encoder.close(); } catch (error) { /* 閉じ済み */ }
+            }
+            ParameterManager.setDrawingState(before);
+            SVGRenderer.draw(ParameterManager.getCurrentParameters(), { preserveView: true });
+            AnimationManager.progress = beforeProgress;
+            AnimationManager.updateProgressControl();
+            AnimationManager.updateStatus();
+            UrlStateManager.updateBrowserUrl();
+            VideoExportManager.running = false;
+        }
+    }
+}
+
+// おまかせ再生：全画面で、模様をゆっくり動かし続ける（待合室などで流しておく用）。
+//
+// 動かし方の考え方
+// - 場面ごとに N・M・a と b（a=b か a=-b。絶対値は一定）を決め、場面の中では変えない。50 秒ごとに次の場面へ溶けるように切り替える。
+// - 動かすのは R・r・D。点の数は場面の始めに作図画面と同じ決め方で決めて固定する（M×10 だと線が混みすぎて輪が塗りつぶしになる）。
+// - 点が多い場面ほど線を細くする（細い線は薄く描かれ、重なった所が濃くなるので濃淡が見える）。
+// - 点の位置は cos(a·θ) と cos((R−r)/r·θ) で決まり、θ は曲線の終わりで 20πN（数千ラジアン）になる。
+//   そのため (R−r)/r はほんの少し動かすだけで終わりの方の線が大きく動く。
+//   「いちばん速く動く点でも 1 秒に V ラジアンまで」になるよう、動かす幅を θ の最大値で割って決める。
+// - 全体の大きさ r と、2つの円の比（r/D と R−r の比）は、動かしても形がなめらかに変わるだけなので大きめに動かす。
+// - 色は、場面の色の色合い（hue）をゆっくり回す。白・黒・灰色は回しても変わらない。
+class AutoShowManager {
+    static speeds = { slow: 0.45, normal: 1, fast: 2 };
+    static phaseSpeed = 0.9;      // V：いちばん速い点の位相の速さ（ラジアン/秒、ふつうの速さのとき）
+    static sceneSeconds = 50;
+    static fadeSeconds = 4;
+    static el = null;
+    static running = false;
+    static paused = false;
+    static speedKey = 'normal';
+    static scene = null;
+    static nextScene = null;
+    static fade = 0;
+    static sceneClock = 0;
+    static lastNow = 0;
+    static frameId = null;
+    static hideTimer = null;
+    static buffer = null;
+    static lineScale = 1;
+
+    // 決まった種から同じ乱数が出る（試すとき同じ動きを再現できるように）
+    static makeRandom(seed) {
+        let state = seed >>> 0;
+        return () => {
+            state = (state + 0x6D2B79F5) >>> 0;
+            let t = state;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    // ゆっくり揺れる値（-1〜1）。周期の違う2つの波を重ね、繰り返しが目立たないようにする
+    static makeWave(random, minPeriod, maxPeriod) {
+        const f1 = 1 / (minPeriod + random() * (maxPeriod - minPeriod));
+        const f2 = f1 * (1.618 + random() * 0.5);
+        const p1 = random() * Math.PI * 2;
+        const p2 = random() * Math.PI * 2;
+        return {
+            value: (t) => 0.6 * Math.sin(2 * Math.PI * f1 * t + p1) + 0.4 * Math.sin(2 * Math.PI * f2 * t + p2),
+            maxRate: 2 * Math.PI * (0.6 * f1 + 0.4 * f2) // 値の変わる速さの上限（1 秒あたり）
+        };
+    }
+
+    static hexToHsl(hex) {
+        const [r, g, b] = ColorManager.hexToRgb(hex).map((v) => v / 255);
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const l = (max + min) / 2;
+        if (max === min) return [0, 0, l * 100];
+        const d = max - min;
+        const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        let h;
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        return [h * 60, s * 100, l * 100];
+    }
+
+    static hsl([h, s, l]) {
+        return `hsl(${((h % 360) + 360) % 360}, ${s}%, ${l}%)`;
+    }
+
+    static makeScene(random, fromCurrent = false) {
+        let base;
+        let palette;
+        if (fromCurrent) {
+            // 最初の場面は、今の作図画面の模様と色から始める
+            const params = ParameterManager.getCurrentParameters();
+            const fill = FillManager.get();
+            base = { ...params };
+            palette = {
+                inner: AutoShowManager.hexToHsl(DOM.colors.inner.value),
+                outer: AutoShowManager.hexToHsl(DOM.colors.outer.value),
+                line: AutoShowManager.hexToHsl(DOM.colors.line.value),
+                fill: AutoShowManager.hexToHsl(fill.color),
+                fillOpacity: fill.mode === 'none' ? 0 : fill.opacity / 100,
+                lineVisible: FillManager.isLineVisible()
+            };
+        } else {
+            const saved = Math.random;
+            Math.random = random;
+            try {
+                base = ParameterManager.generateRandomParameters();
+            } finally {
+                Math.random = saved;
+            }
+            const hue = random() * 360;
+            const dark = random() < 0.65;
+            const withFill = random() < 0.4;
+            palette = dark
+                ? {
+                    inner: [hue + 25, 45, 17],
+                    outer: [hue, 55, 5],
+                    line: [hue + 150 + random() * 60, 75, 76],
+                    fill: [hue + 90, 65, 50],
+                    fillOpacity: withFill ? 0.32 : 0,
+                    lineVisible: true
+                }
+                : {
+                    inner: [hue, 45, 97],
+                    outer: [hue + 20, 45, 80],
+                    line: [hue + 180 + random() * 60, 60, 22],
+                    fill: [hue + 90, 60, 60],
+                    fillOpacity: withFill ? 0.35 : 0,
+                    lineVisible: true
+                };
+        }
+
+        const N = Math.max(1, Math.round(base.N));
+        const M = Math.max(10, Math.round(base.M));
+        const r0 = Math.max(0.5, Math.abs(base.r));
+        const k0 = (base.R - base.r) / r0;                       // (R−r)/r
+        const safeK = Math.abs(k0) < 0.05 ? 0.05 : k0;
+        const D0 = Math.max(0.05, Math.abs(base.D));
+        // (r/D) と (R−r) の比。新しい場面では、細い輪〜花びらのような形まで散らばるように選ぶ
+        const q0 = fromCurrent ? 1 / (D0 * Math.abs(safeK)) : Math.exp(Math.log(0.3) + random() * (Math.log(1.8) - Math.log(0.3)));
+        const a0 = Math.abs(base.a) || 1;
+        const sign = base.b < 0 === base.a < 0 ? 1 : -1;         // b = a か b = −a か
+        // 点の数は作図画面と同じ決め方（R・r が整数なら曲線がちょうど閉じる周回数、そうでなければ M×10）。
+        // 場面の中では変えない（途中で点の数が跳ぶと模様が急に変わるため）
+        const count = MathUtils.getPointCount(base.R, base.r, M) + 2;
+        const thetaMax = (2 * Math.PI * N / M) * count;
+
+        const waves = {
+            k: AutoShowManager.makeWave(random, 22, 45),
+            a: AutoShowManager.makeWave(random, 22, 45),
+            q: AutoShowManager.makeWave(random, 18, 40),
+            s: AutoShowManager.makeWave(random, 40, 80)
+        };
+        const V = AutoShowManager.phaseSpeed;
+        return {
+            N, M, sign, r0, k0: safeK, q0, a0,
+            amp: {
+                k: V / (thetaMax * waves.k.maxRate),
+                a: 0,                                            // a と b は絶対値を一定に（場面の中で動かさない）
+                q: 0.45,
+                s: 0.15
+            },
+            waves,
+            palette,
+            hueSpeed: fromCurrent ? 0 : 360 / 240,               // 4 分で色合いが一回り
+            spin: (random() < 0.5 ? -1 : 1) * (2 * Math.PI / 300),   // 5 分で一回り
+            time: 0,
+            count,
+            points: new Float64Array(count * 2),
+            // 点が多い場面ほど線を細くする（細い線は薄く描かれ、重なった所が濃くなるので、模様の濃淡が見える）
+            lineFactor: fromCurrent ? 1 : Math.min(1, Math.max(0.15, Math.pow(1500 / count, 0.8))),
+            radius: 0
+        };
+    }
+
+    static paramsAt(scene) {
+        const t = scene.time;
+        const k = scene.k0 + scene.amp.k * scene.waves.k.value(t);
+        const a = scene.a0 + scene.amp.a * scene.waves.a.value(t);
+        const q = scene.q0 * Math.exp(scene.amp.q * scene.waves.q.value(t));
+        const r = scene.r0 * Math.exp(scene.amp.s * scene.waves.s.value(t));
+        return {
+            R: r * (1 + k),
+            r,
+            D: 1 / (q * Math.abs(k)),
+            N: scene.N,
+            a,
+            b: scene.sign * a,
+            M: scene.M
+        };
+    }
+
+    // 作図画面と同じ式で点を計算する（点の数は場面の始めに決めた数で固定）
+    static computePoints(scene, params) {
+        const { R, r, D, N, a, b, M } = params;
+        const distance = r / D;
+        const amp = R - r;
+        const ratio = (R - r) / r;
+        const step = (2 * Math.PI * N) / M;
+        const count = scene.count;
+        const out = scene.points;
+        let maxR2 = 0;
+        for (let i = 0; i < count; i += 1) {
+            const theta = step * i;
+            const x = amp * Math.cos(a * theta) + distance * Math.cos(ratio * theta);
+            const y = amp * Math.sin(b * theta) - distance * Math.sin(ratio * theta);
+            out[i * 2] = x;
+            out[i * 2 + 1] = y;
+            const r2 = x * x + y * y;
+            if (r2 > maxR2) maxR2 = r2;
+        }
+        return Math.sqrt(maxR2);
+    }
+
+    static colorsAt(scene) {
+        const shift = scene.hueSpeed * scene.time;
+        const rotate = ([h, s, l]) => [h + shift, s, l];
+        return {
+            inner: AutoShowManager.hsl(rotate(scene.palette.inner)),
+            outer: AutoShowManager.hsl(rotate(scene.palette.outer)),
+            line: AutoShowManager.hsl(rotate(scene.palette.line)),
+            fill: AutoShowManager.hsl(rotate(scene.palette.fill))
+        };
+    }
+
+    static paintScene(ctx, width, height, scene) {
+        const params = AutoShowManager.paramsAt(scene);
+        const radius = AutoShowManager.computePoints(scene, params);
+        // 大きさは少しずつ追いかける（いちばん外の点が入れ替わっても、拡大率が跳ねないように）
+        scene.radius = scene.radius ? scene.radius + (radius - scene.radius) * 0.08 : radius;
+        const colors = AutoShowManager.colorsAt(scene);
+        const scale = (Math.min(width, height) * 0.47) / Math.max(scene.radius, 1e-6);
+        const angle = scene.spin * scene.time;
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const gradient = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.max(width, height) * 0.6);
+        gradient.addColorStop(0, colors.inner);
+        gradient.addColorStop(1, colors.outer);
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, width, height);
+
+        const cos = Math.cos(angle) * scale;
+        const sin = Math.sin(angle) * scale;
+        ctx.setTransform(cos, sin, -sin, cos, width / 2, height / 2);
+        const fill = scene.palette.fillOpacity > 0
+            ? { mode: 'evenodd', color: colors.fill, opacity: scene.palette.fillOpacity * 100 }
+            : null;
+        CanvasRenderer.fillCurve(ctx, scene.points, fill);
+        if (scene.palette.lineVisible) {
+            CanvasRenderer.strokeSegments(ctx, scene.points, colors.line, (AutoShowManager.lineScale * scene.lineFactor) / scale);
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
+    static build() {
+        if (AutoShowManager.el) return AutoShowManager.el;
+        const el = document.createElement('div');
+        el.id = 'auto-show';
+        el.className = 'auto-show';
+        el.hidden = true;
+        el.innerHTML = `
+            <canvas class="auto-show-canvas" aria-label="おまかせ再生の模様"></canvas>
+            <div class="auto-show-brand">曼荼羅エクストリーム　mandala.softex-celware.com</div>
+            <div class="auto-show-bar" role="toolbar" aria-label="おまかせ再生の操作">
+                <button type="button" data-act="pause" title="一時停止（スペース）"><i class="fas fa-pause"></i><span>一時停止</span></button>
+                <button type="button" data-act="next" title="次の模様へ（→）"><i class="fas fa-forward"></i><span>次の模様</span></button>
+                <span class="auto-show-speed" role="group" aria-label="速さ">
+                    <button type="button" data-speed="slow">ゆっくり</button>
+                    <button type="button" data-speed="normal">ふつう</button>
+                    <button type="button" data-speed="fast">はやい</button>
+                </span>
+                <button type="button" data-act="close" title="終わる（Esc）"><i class="fas fa-xmark"></i><span>終了</span></button>
+            </div>`;
+        document.body.appendChild(el);
+
+        el.addEventListener('click', (event) => {
+            const button = event.target.closest('button');
+            if (!button) return;
+            if (button.dataset.speed) AutoShowManager.setSpeed(button.dataset.speed);
+            if (button.dataset.act === 'pause') AutoShowManager.togglePause();
+            if (button.dataset.act === 'next') AutoShowManager.startNextScene();
+            if (button.dataset.act === 'close') AutoShowManager.close();
+            AutoShowManager.showBar();
+        });
+        el.addEventListener('pointermove', () => AutoShowManager.showBar());
+        document.addEventListener('keydown', (event) => {
+            if (!AutoShowManager.running) return;
+            if (event.key === 'Escape') AutoShowManager.close();
+            else if (event.key === ' ') { event.preventDefault(); AutoShowManager.togglePause(); }
+            else if (event.key === 'ArrowRight') AutoShowManager.startNextScene();
+            else return;
+            AutoShowManager.showBar();
+        });
+        document.addEventListener('fullscreenchange', () => {
+            // Esc などで全画面が解けたら、おまかせ再生も終わる
+            if (AutoShowManager.running && !document.fullscreenElement && AutoShowManager.wasFullscreen) {
+                AutoShowManager.close();
+            }
+        });
+        window.addEventListener('resize', () => {
+            if (AutoShowManager.running) AutoShowManager.resize();
+        });
+        AutoShowManager.el = el;
+        return el;
+    }
+
+    static open(options = {}) {
+        const el = AutoShowManager.build();
+        AnimationManager.stop(false);
+        const seed = options.seed ?? Math.floor(Math.random() * 2 ** 31);
+        AutoShowManager.random = AutoShowManager.makeRandom(seed);
+        AutoShowManager.scene = AutoShowManager.makeScene(AutoShowManager.random, options.fromCurrent !== false);
+        AutoShowManager.nextScene = null;
+        AutoShowManager.fade = 0;
+        AutoShowManager.sceneClock = 0;
+        AutoShowManager.paused = false;
+        AutoShowManager.wasFullscreen = false;
+        el.hidden = false;
+        document.body.classList.add('is-auto-show');
+        AutoShowManager.setSpeed(AutoShowManager.speedKey);
+        AutoShowManager.updatePauseButton();
+        AutoShowManager.resize();
+        AutoShowManager.running = true;
+
+        if (options.fullscreen !== false && el.requestFullscreen) {
+            el.requestFullscreen()
+                .then(() => { AutoShowManager.wasFullscreen = true; })
+                .catch(() => { /* 全画面にできなくても、画面いっぱいの表示で続ける */ });
+        }
+        AutoShowManager.showBar();
+        AutoShowManager.lastNow = performance.now();
+        if (options.manual) return;   // 試すとき：自分で step() を呼ぶ
+        AutoShowManager.frameId = requestAnimationFrame((now) => AutoShowManager.loop(now));
+    }
+
+    static close() {
+        if (!AutoShowManager.running) return;
+        AutoShowManager.running = false;
+        if (AutoShowManager.frameId !== null) cancelAnimationFrame(AutoShowManager.frameId);
+        AutoShowManager.frameId = null;
+        clearTimeout(AutoShowManager.hideTimer);
+        AutoShowManager.el.hidden = true;
+        document.body.classList.remove('is-auto-show');
+        if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+        }
+    }
+
+    static resize() {
+        const canvas = AutoShowManager.el.querySelector('canvas');
+        const dpr = window.devicePixelRatio || 1;
+        const width = Math.max(1, Math.round(window.innerWidth * dpr));
+        const height = Math.max(1, Math.round(window.innerHeight * dpr));
+        canvas.width = width;
+        canvas.height = height;
+        // 線の太さ：作図画面で見えている太さを、全画面の大きさに合わせて同じ割合にする
+        const view = CanvasRenderer.getViewCanvas();
+        const viewWidth = (view && view.getBoundingClientRect().width) || 600;
+        const lineCss = SVGRenderer.resolveStrokeWidth(ParameterManager.parseValue(DOM.colors.lineWidth.value));
+        AutoShowManager.lineScale = Math.max(0.15, lineCss * (Math.min(window.innerWidth, window.innerHeight) / viewWidth)) * dpr;
+    }
+
+    static setSpeed(key) {
+        if (!AutoShowManager.speeds[key]) return;
+        AutoShowManager.speedKey = key;
+        AutoShowManager.el.querySelectorAll('[data-speed]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.speed === key));
+        });
+    }
+
+    static togglePause() {
+        AutoShowManager.paused = !AutoShowManager.paused;
+        AutoShowManager.updatePauseButton();
+    }
+
+    static updatePauseButton() {
+        const button = AutoShowManager.el.querySelector('[data-act="pause"]');
+        button.innerHTML = AutoShowManager.paused
+            ? '<i class="fas fa-play"></i><span>再開</span>'
+            : '<i class="fas fa-pause"></i><span>一時停止</span>';
+    }
+
+    static showBar() {
+        const el = AutoShowManager.el;
+        el.classList.add('is-bar-visible');
+        clearTimeout(AutoShowManager.hideTimer);
+        AutoShowManager.hideTimer = setTimeout(() => el.classList.remove('is-bar-visible'), 2500);
+    }
+
+    static startNextScene() {
+        if (AutoShowManager.nextScene) {
+            // 切り替えの途中なら、すぐに次へ
+            AutoShowManager.scene = AutoShowManager.nextScene;
+        }
+        AutoShowManager.nextScene = AutoShowManager.makeScene(AutoShowManager.random, false);
+        AutoShowManager.fade = 0;
+        AutoShowManager.sceneClock = 0;
+    }
+
+    // 時間を dt 秒進めて1コマ描く
+    static step(dt) {
+        const canvas = AutoShowManager.el.querySelector('canvas');
+        const ctx = canvas.getContext('2d');
+        const speed = AutoShowManager.speeds[AutoShowManager.speedKey];
+        const advance = AutoShowManager.paused ? 0 : dt * speed;
+
+        AutoShowManager.scene.time += advance;
+        if (!AutoShowManager.paused) AutoShowManager.sceneClock += dt;
+        if (!AutoShowManager.nextScene && AutoShowManager.sceneClock >= AutoShowManager.sceneSeconds) {
+            AutoShowManager.startNextScene();
+        }
+
+        AutoShowManager.paintScene(ctx, canvas.width, canvas.height, AutoShowManager.scene);
+
+        if (AutoShowManager.nextScene) {
+            AutoShowManager.nextScene.time += advance;
+            if (!AutoShowManager.paused) AutoShowManager.fade = Math.min(1, AutoShowManager.fade + dt / AutoShowManager.fadeSeconds);
+            const buffer = AutoShowManager.buffer || (AutoShowManager.buffer = document.createElement('canvas'));
+            if (buffer.width !== canvas.width) buffer.width = canvas.width;
+            if (buffer.height !== canvas.height) buffer.height = canvas.height;
+            AutoShowManager.paintScene(buffer.getContext('2d'), canvas.width, canvas.height, AutoShowManager.nextScene);
+            // なめらかに溶けるよう、始めと終わりをゆっくりにする
+            const t = AutoShowManager.fade;
+            ctx.globalAlpha = t * t * (3 - 2 * t);
+            ctx.drawImage(buffer, 0, 0);
+            ctx.globalAlpha = 1;
+            if (AutoShowManager.fade >= 1) {
+                AutoShowManager.scene = AutoShowManager.nextScene;
+                AutoShowManager.nextScene = null;
+                AutoShowManager.sceneClock = 0;
+            }
+        }
+    }
+
+    static loop(now) {
+        if (!AutoShowManager.running) return;
+        const dt = Math.min(0.1, Math.max(0, (now - AutoShowManager.lastNow) / 1000));
+        AutoShowManager.lastNow = now;
+        AutoShowManager.step(dt);
+        AutoShowManager.frameId = requestAnimationFrame((next) => AutoShowManager.loop(next));
+    }
+}
+
 class DrawingController {
     static resizeCanvas() {
         const shorterSide = Math.min(window.innerWidth, window.innerHeight);
@@ -1294,14 +2090,61 @@ class EventManager {
 
         DOM.controls.saveParams.addEventListener('click', () => ParameterManager.saveParameters());
         DOM.controls.loadParams.addEventListener('click', () => ParameterManager.loadParameters());
+
+        EventManager.setupArrowKeySteps();
+    }
+
+    // 数字の欄で ↑↓ を押すと、横のスライダーの1目盛りずつ値を変える（Shift で10目盛り）
+    static setupArrowKeySteps() {
+        document.querySelectorAll('.param-input').forEach((input) => {
+            const slider = document.getElementById(input.id.replace(/Display$/, ''));
+            if (!slider || slider === input) return;
+
+            input.addEventListener('keydown', (event) => {
+                if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+                event.preventDefault();
+
+                const stepText = slider.getAttribute('step') || '1';
+                const step = parseFloat(stepText) || 1;
+                const decimals = (stepText.split('.')[1] || '').length;
+                const min = parseFloat(slider.min);
+                const max = parseFloat(slider.max);
+                let current = parseFloat(input.value);
+                if (!Number.isFinite(current)) current = parseFloat(slider.value);
+
+                const direction = event.key === 'ArrowUp' ? 1 : -1;
+                let next = current + direction * step * (event.shiftKey ? 10 : 1);
+                if (Number.isFinite(min)) next = Math.max(min, next);
+                if (Number.isFinite(max)) next = Math.min(max, next);
+
+                input.value = String(Number(next.toFixed(decimals)));
+                // 手で打ったときと同じ処理（スライダーへの反映と再描画）を通す
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+        });
     }
 
     static setupColorEvents() {
+        FillManager.setupButtons();
         DOM.controls.randomizeColors.addEventListener('click', () => {
             AnimationManager.stop();
             // 色だけを変える（線太さは利用者が選んだ値のまま。v1.5.0 から）
             ColorManager.applyColorScheme(ColorManager.generateRandomColorScheme());
+            FillManager.randomizeColor();
             DrawingController.updateAndDraw();
+        });
+
+        // 白地に黒／黒地に白：背景（内側・外側）と、線・塗り色を1回で入れる。塗りの有無と濃さ、線太さは変えない
+        document.querySelectorAll('.mono-button').forEach((button) => {
+            button.addEventListener('click', () => {
+                AnimationManager.stop();
+                const isWhite = button.dataset.mono === 'white';
+                const background = isWhite ? '#FFFFFF' : '#000000';
+                const ink = isWhite ? '#000000' : '#FFFFFF';
+                ColorManager.applyColorScheme({ inner: background, outer: background, line: ink });
+                DOM.colors.fill.value = ink;
+                DrawingController.updateAndDraw();
+            });
         });
     }
 
@@ -1313,6 +2156,8 @@ class EventManager {
         DOM.controls.animation.play.addEventListener('click', () => AnimationManager.play());
         DOM.controls.animation.stop.addEventListener('click', () => AnimationManager.stop());
         DOM.controls.animation.progress.addEventListener('input', (event) => AnimationManager.scrub(event.target.value));
+        const autoShowButton = document.getElementById('auto-show-button');
+        if (autoShowButton) autoShowButton.addEventListener('click', () => AutoShowManager.open());
     }
 
     static setupControlEvents() {
@@ -1433,6 +2278,9 @@ class EventManager {
                 FileExportManager.triggerDownload(link);
             });
         });
+
+        const videoButton = document.getElementById('downloadVideo');
+        if (videoButton) videoButton.addEventListener('click', () => VideoExportManager.export());
     }
 
     static setupWindowEvents() {

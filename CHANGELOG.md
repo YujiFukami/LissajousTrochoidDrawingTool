@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.0 - 2026-12-08
+
+- Redesigned the panel buttons: 操作 / 色 / 出力と共有 are compact tool bars (icon left, short label right) placed on the section heading row, so the whole panel fits on a desktop screen without scrolling, (random buttons green, others white). Animation: gray "開始に設定" / "終了に設定" buttons that show a check when set, on the heading row, and one dark player bar (labeled "開始に戻る", play, stop, labeled "終了に戻る", progress slider, percent, and the last action message). The X share button uses the current X logo.
+- Added "おまかせ再生" (auto show): a fullscreen view that keeps morphing the pattern. Each scene keeps N, M and a/b (b = ±a) fixed and moves R, r, D with two slow overlapping waves; the (R−r)/r drift is limited so the fastest point moves at most ~0.9 rad/s of phase (θ reaches 2πN·count/M). The point count is fixed per scene (same rule as the drawing page) and dense scenes get thinner lines so overlaps shade. Hue rotates slowly, the figure spins once per 5 min, and every 50 s a new random scene cross-fades in (4 s). The first scene starts from the current drawing. Controls: pause, next, speed (slow/normal/fast), exit; keys Space / → / Esc.
+- Added MP4 video export of the animation ("動画" button in 出力と共有): renders each frame of start→end to a 1080x1080 canvas, encodes with WebCodecs (H.264, VP9 fallback) at 30 fps / 12 Mbps and muxes with mp4-muxer 5.2.2 (MIT, vendored in `vendor/`, loaded only when used). Shows a progress dialog with a cancel button, and restores the pattern afterwards.
+- Added "白地に黒" / "黒地に白" buttons next to the colors: set inner/outer to white (black) and line/fill color to black (white) in one click. Fill mode, opacity and line width stay.
+- Arrow Up/Down in a number box steps the value by the slider step (Shift: 10 steps), clamped to the slider range, and redraws.
+- Added fill, switched with three toggle buttons in the color panel: 線のみ / 塗り＋線 / 塗りのみ. The fill is even-odd (same as Excel freeforms), with a fill color and opacity (0-100%). URL: `fill=evenodd`, `ln=0` for no lines. Touching the fill color or opacity while "線のみ" is selected switches to "塗り＋線". The curve is closed from the last point back to the first. Fill is drawn under the lines, included in SVG (`polygon` with `fill-rule`), PNG/JPG, the share URL (`fill`, `fc`, `fo`), and animations (color/opacity interpolate; turning fill on/off fades the opacity). "色おまかせ" also picks a fill color (between the line and outer colors) but keeps the fill mode and opacity.
+- Moved the "about / how to use / examples / FAQ" section from under the drawing app to a separate page, `Guide.html` (`/Guide`). The drawing page no longer scrolls, so the drawing and the panel are always in view. The panel button "使い方・作例" opens the guide in a new tab, and Article/Learning/Version link to it too.
+- The developer logo now sits on a light green-gray gradient instead of black, with a faint shadow so the gray letters stay readable.
+- Search: the title, description, and about text now mention "スピログラフ" (Spirograph) and "糸かけ曼荼羅" (string-art mandala), and two FAQ entries were added about them.
+- Replaced the text-only example list with a gallery of 8 example images (`examples/*.webp`), including two string-art style patterns. Each image opens the drawing page with that pattern.
+- Added `/Guide` and its example images to `sitemap.xml` (image sitemap).
+
 ## 1.5.0 - 2026-12-08
 
 - Draw the curve on a Canvas, one segment at a time, instead of an SVG polyline. Lines thinner than one pixel are now drawn faint, and get darker where they overlap (like a pencil), so very fine patterns are possible again.

@@ -19,11 +19,19 @@ html,
 body {
     margin: 0;
     width: 100%;
-    overflow-x: hidden;
+    height: 100%;
 }
 
-html {
-    scroll-behavior: smooth;
+/* 作図画面はスクロールさせない（図と操作パネルが常に見えるように） */
+body.app-page {
+    overflow: hidden;
+}
+
+/* 使い方のページは縦にスクロールする */
+body.guide-page {
+    height: auto;
+    overflow-x: hidden;
+    padding: 16px 0 8px;
 }
 
 body {
@@ -331,6 +339,77 @@ input[type="color"] {
     grid-template-columns: 58px 76px minmax(160px, 1fr);
 }
 
+.control-fill {
+    margin-top: 9px;
+}
+
+.control-fill > label {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.fill-label {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.control-fill {
+    flex-wrap: wrap;
+}
+
+/* 描き方の切り替え（選んでいるボタンを緑で塗る） */
+.fill-style-buttons {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.fill-style-button {
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.fill-style-button:hover {
+    border-color: var(--green);
+    background: #eff8f3;
+}
+
+.fill-style-button[aria-pressed="true"] {
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
+}
+
+.control-fill-color {
+    margin-top: 8px;
+}
+
+/* 線のみのときは、塗りの設定を薄く見せる（触れば塗りの描き方に切り替わる） */
+.fill-setting.is-inactive {
+    opacity: 0.45;
+}
+
+.param-select {
+    height: 32px;
+    padding: 2px 6px;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    font-size: 15px;
+}
+
 .twitter-button {
     background: var(--blue);
 }
@@ -380,9 +459,10 @@ input[type="color"] {
     width: 178px;
     max-width: 100%;
     padding: 3px 5px;
-    border: 1px solid #222;
+    border: 1px solid #c9d8cf;
     border-radius: 6px;
-    background: #000;
+    /* 黒ではなく、ページになじむ薄い緑がかった明るい背景。灰色の文字は影で輪郭を出して読みやすくする */
+    background: linear-gradient(135deg, #ffffff, #e8f1ec);
     transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
@@ -395,6 +475,7 @@ input[type="color"] {
     display: block;
     width: 100%;
     height: auto;
+    filter: drop-shadow(0 0 0.6px rgba(0, 0, 0, 0.55)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
 }
 
 @media (min-width: 900px) {
@@ -555,6 +636,35 @@ input[type="color"] {
     color: var(--muted);
 }
 
+.guide-title {
+    margin: 0 0 24px;
+    font-size: clamp(22px, 3.2vw, 30px);
+    line-height: 1.4;
+}
+
+.guide-nav {
+    margin-bottom: 16px;
+}
+
+.guide-back {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--green);
+    color: #fff !important;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.guide-back:hover {
+    background: var(--green-dark);
+}
+
+.guide-cta {
+    margin-top: 28px !important;
+    text-align: center;
+}
+
 .scroll-hint {
     display: flex;
     justify-content: center;
@@ -636,4 +746,690 @@ input[type="color"] {
     border-top: 1px solid var(--panel-border);
     color: var(--muted);
     font-size: 14px;
+}
+
+/* 作例の一覧（画像つき） */
+.example-gallery {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.example-gallery a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid #d8dde3;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.example-gallery a:hover,
+.example-gallery a:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.example-gallery img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.example-gallery span {
+    display: block;
+    padding: 6px 8px;
+    font-size: 14px;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .example-gallery {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ===== v1.6.0 操作パネルのボタン（アイコンのツールバー） ===== */
+.tool-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.tool-button,
+.tool-button.downloadlink {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 66px;
+    height: 54px;
+    min-height: 0;
+    padding: 4px 2px;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.tool-button i {
+    font-size: 18px;
+    color: var(--green);
+}
+
+.tool-button:hover,
+.tool-button.downloadlink:hover {
+    border-color: var(--green);
+    background: #eff8f3;
+    transform: translateY(-1px);
+}
+
+.tool-button.is-primary,
+.tool-button[aria-pressed="true"],
+.tool-button.fill-style-button[aria-pressed="true"] {
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
+}
+
+.tool-button.is-primary i,
+.tool-button[aria-pressed="true"] i {
+    color: #fff;
+}
+
+.tool-button.is-primary:hover,
+.tool-button[aria-pressed="true"]:hover {
+    background: var(--green-dark);
+}
+
+.tool-button.fill-style-button {
+    min-height: 0;
+    padding: 4px 2px;
+}
+
+.fill-style-buttons {
+    gap: 5px;
+}
+
+.tool-button.is-x {
+    border-color: #000;
+    background: #000;
+    color: #fff;
+}
+
+.tool-button.is-x:hover {
+    background: #333;
+}
+
+.x-logo {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
+}
+
+.twitter-link-button .x-logo {
+    width: 13px;
+    height: 13px;
+    margin-right: 4px;
+    vertical-align: -2px;
+}
+
+.tool-sep {
+    align-self: stretch;
+    width: 1px;
+    margin: 6px 3px;
+    background: var(--panel-border);
+}
+
+.control-fill {
+    margin-top: 8px;
+}
+
+.control-group4 .download-section {
+    gap: 5px;
+}
+
+/* アニメーション：開始・終了の設定（灰）と、黒いプレーヤー */
+.animation-controls {
+    gap: 6px;
+}
+
+.state-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 6px 11px;
+    border: 1px solid #c9d1d6;
+    border-radius: 7px;
+    background: #eef2f5;
+    color: #334;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.state-button i {
+    color: #5b6670;
+}
+
+.state-button:hover {
+    border-color: #8b98a1;
+    background: #e3e9ed;
+}
+
+.state-button .state-check {
+    display: none;
+    color: var(--green);
+}
+
+.state-button.is-set {
+    border-color: #9cc9b1;
+    background: #eaf5ef;
+}
+
+.state-button.is-set .state-check {
+    display: inline;
+}
+
+.duration-control i {
+    color: #5b6670;
+}
+
+.player-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: #1f2a30;
+}
+
+.player-button {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 34px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #dfe7eb;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.player-button:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.player-button.is-play {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fff;
+    color: #1f2a30;
+}
+
+.player-button.is-play:hover {
+    background: #d9f3e4;
+}
+
+.player-bar input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 40px;
+    margin-left: 6px;
+    accent-color: #7fe0a8;
+}
+
+.player-percent {
+    flex: 0 0 auto;
+    min-width: 38px;
+    color: #aeb9bf;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+}
+
+.animation-status {
+    margin-top: 5px;
+    font-size: 12px;
+}
+
+/* ===== v1.6.0 パネルの高さを詰める（見出しの行にボタンを並べる・アイコンの右に文字） ===== */
+.control-section {
+    margin-bottom: 8px;
+    padding: 8px 10px;
+}
+
+.section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.section-head .section-title {
+    flex: 0 0 auto;
+    min-width: 86px;
+    margin: 0 4px 0 0;
+}
+
+.tool-button,
+.tool-button.downloadlink,
+.tool-button.fill-style-button {
+    flex-direction: row;
+    gap: 6px;
+    width: auto;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.tool-button i {
+    font-size: 14px;
+}
+
+.tool-button .x-logo {
+    width: 14px;
+    height: 14px;
+}
+
+.tool-sep {
+    margin: 4px 2px;
+}
+
+.checkbox-container {
+    min-height: 32px;
+    font-size: 14px;
+}
+
+.common-checkbox {
+    width: 18px;
+    height: 18px;
+}
+
+/* 数値の行 */
+.control-group1 {
+    gap: 3px;
+}
+
+.range-control {
+    min-height: 30px;
+    gap: 8px;
+}
+
+.param-input {
+    height: 28px;
+    font-size: 14px;
+}
+
+input[type="color"] {
+    width: 42px;
+    height: 28px;
+}
+
+.duration-control {
+    min-height: 32px;
+}
+
+.duration-control input {
+    height: 30px;
+}
+
+.state-button {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 13px;
+}
+
+/* 色 */
+.section-head.control-color {
+    gap: 5px 12px;
+}
+
+.control-lineWidth {
+    margin-top: 6px;
+}
+
+.control-fill {
+    margin-top: 6px;
+}
+
+.control-fill-row {
+    display: grid;
+    grid-template-columns: auto auto 76px minmax(100px, 1fr);
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.fill-opacity-label {
+    margin-left: 10px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* アニメーション：状態の文字は再生バーの右に */
+.player-bar {
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+    padding: 4px 8px;
+}
+
+.player-button {
+    width: 32px;
+    height: 30px;
+    font-size: 14px;
+}
+
+.player-button.is-play {
+    width: 34px;
+    height: 34px;
+}
+
+.player-bar input[type="range"] {
+    min-width: 120px;
+}
+
+.player-bar .animation-status {
+    flex: 0 1 auto;
+    max-width: 260px;
+    margin: 0 0 0 6px;
+    color: #aeb9bf;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 出力と共有：2行（保存・シェア／リンクとロゴ） */
+.output-section .link-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+}
+
+.output-section .version-link-button,
+.output-section .twitter-link-button {
+    min-height: 30px;
+    padding: 5px 10px;
+    font-size: 13px;
+}
+
+.output-section .developer-logo-link {
+    width: 140px;
+    padding: 2px 4px;
+}
+
+@media (max-width: 899px) and (orientation: portrait) {
+    .output-section .developer-logo-link {
+        width: 140px;
+    }
+
+    .control-fill-row {
+        grid-template-columns: auto auto 62px minmax(0, 1fr);
+    }
+
+    .control-fill-row .param-input {
+        width: 62px;
+    }
+
+    .fill-opacity-label {
+        margin-left: 4px;
+    }
+
+    .section-head .section-title {
+        min-width: 0;
+    }
+}
+
+/* 再生バーの「開始に戻る」「終了に戻る」（文字つき） */
+.player-button.has-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    padding: 0 9px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.player-button.has-label i {
+    font-size: 13px;
+}
+
+.player-bar input[type="range"] {
+    min-width: 90px;
+}
+
+/* 白地に黒／黒地に白（色見本：四角の中に丸。白地に黒は白い四角に黒い丸） */
+.mono-swatch {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 1px solid #8b98a1;
+    border-radius: 4px;
+}
+
+.mono-swatch.is-white {
+    background: radial-gradient(circle, #000 0 3.4px, #fff 4.4px);
+}
+
+.mono-swatch.is-black {
+    background: radial-gradient(circle, #fff 0 3.4px, #000 4.4px);
+}
+
+.mono-buttons {
+    display: inline-flex;
+    gap: 5px;
+}
+
+@media (max-width: 899px) and (orientation: portrait) {
+    .section-head.control-color .tool-sep {
+        display: none;
+    }
+}
+
+/* 動画の保存：作っている間の小さな窓 */
+.video-export-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 22, 26, 0.35);
+}
+
+.video-export-dialog[hidden] {
+    display: none;
+}
+
+.video-export-box {
+    width: min(420px, 100%);
+    padding: 18px 18px 14px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    text-align: right;
+}
+
+.video-export-text {
+    margin: 0 0 12px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.video-export-bar {
+    height: 8px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #e3e9ed;
+}
+
+.video-export-bar span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--green);
+    transition: width 0.1s linear;
+}
+
+.video-export-box button {
+    min-height: 32px;
+    padding: 5px 14px;
+    border: 1px solid var(--panel-border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.video-export-box button:hover {
+    border-color: var(--green);
+    background: #eff8f3;
+}
+
+/* ===== おまかせ再生（全画面で模様を動かし続ける） ===== */
+.tool-button.is-show {
+    margin-left: auto;
+    border-color: #3b2f63;
+    background: #3b2f63;
+    color: #fff;
+}
+
+.tool-button.is-show i {
+    color: #fff;
+}
+
+.tool-button.is-show:hover {
+    background: #2b2149;
+}
+
+.auto-show {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: #000;
+    cursor: none;
+}
+
+.auto-show[hidden] {
+    display: none;
+}
+
+.auto-show.is-bar-visible {
+    cursor: default;
+}
+
+.auto-show-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.auto-show-brand {
+    position: absolute;
+    right: 18px;
+    bottom: 14px;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+}
+
+.auto-show-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(100% - 24px);
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(20, 26, 30, 0.82);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    transform: translate(-50%, 12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.auto-show.is-bar-visible .auto-show-bar {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.auto-show-bar button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    background: transparent;
+    color: #e8eef1;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.auto-show-bar button:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.auto-show-speed {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.auto-show-speed button {
+    min-height: 30px;
+    border-color: transparent;
+}
+
+.auto-show-speed button[aria-pressed="true"] {
+    background: #7fe0a8;
+    color: #10251a;
 }

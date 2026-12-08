@@ -10,6 +10,7 @@ const PUBLIC_FILES = [
     'Article.html',
     'Learning.html',
     'Version.html',
+    'Guide.html',
     'script.js',
     'style.css',
     'favicon.svg',
@@ -20,6 +21,8 @@ const PUBLIC_FILES = [
     'icon-512.png',
     'site.webmanifest',
     'og.png',
+    'examples', // 作例の画像（フォルダごと写す）
+    'vendor', // 動画の保存に使う部品（mp4-muxer 5.2.2、MIT。ライセンスの文も一緒に写す）
     'softex-celware.png',
     'robots.txt',
     'sitemap.xml',
@@ -36,7 +39,11 @@ for (const file of PUBLIC_FILES) {
     if (!fs.existsSync(from)) {
         throw new Error(`公開用のファイルがありません: ${file}`);
     }
-    fs.copyFileSync(from, path.join(dist, file));
+    if (fs.statSync(from).isDirectory()) {
+        fs.cpSync(from, path.join(dist, file), { recursive: true });
+    } else {
+        fs.copyFileSync(from, path.join(dist, file));
+    }
 }
 
 console.log(`dist/ に ${PUBLIC_FILES.length} 個のファイルを用意しました`);

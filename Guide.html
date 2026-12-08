@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <script>
+        // 旧アドレス（Render の静的サイト）で開かれたら、新しいアドレスの同じページへ移る
+        if (/\.onrender\.com$/i.test(location.hostname)) {
+            location.replace('https://mandala.softex-celware.com/Guide' + location.search + location.hash);
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>使い方と作例｜曼荼羅エクストリーム（スピログラフ風・糸かけ曼荼羅風の模様を描く無料ツール）</title>
+    <meta name="description" content="曼荼羅エクストリームの使い方と作例。スピログラフのような曲線とリサージュ曲線を組み合わせて、曼荼羅や糸かけ曼荼羅のような幾何学模様を無料で描けます。7つの数値の意味、糸かけ曼荼羅風に描くコツ、よくある質問を紹介します。">
+    <link rel="canonical" href="https://mandala.softex-celware.com/Guide">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="theme-color" content="#137349">
+    <meta property="og:site_name" content="曼荼羅エクストリーム">
+    <meta property="og:title" content="使い方と作例｜曼荼羅エクストリーム">
+    <meta property="og:description" content="スピログラフ風・糸かけ曼荼羅風の幾何学模様を無料で描ける作図ツールの使い方と作例。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mandala.softex-celware.com/Guide">
+    <meta property="og:image" content="https://mandala.softex-celware.com/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="使い方と作例｜曼荼羅エクストリーム">
+    <meta name="twitter:image" content="https://mandala.softex-celware.com/og.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="guide-page">
+    <article id="about" class="about">
+        <nav class="guide-nav">
+            <a class="guide-back" href="./">← 作図画面を開く</a>
+        </nav>
+        <section class="about-section">
+            <h1 class="guide-title">曼荼羅エクストリームの使い方と作例</h1>
+            <h2>曼荼羅エクストリームとは</h2>
+            <p>曼荼羅エクストリームは、<strong>スピログラフ</strong>で描ける曲線（<strong>トロコイド曲線</strong>）と<strong>リサージュ曲線</strong>を組み合わせて、曼荼羅のような幾何学模様を描く無料の作図ツールです。ブラウザだけで動き、インストールや会員登録はいりません。</p>
+            <p>7つの数値を少し変えるだけで、花びら、星、編み目、渦のような模様へ次々に姿を変えます。気に入った模様は SVG・PNG・JPG で保存したり、URL で共有したりできます。数学の授業の教材、デザインの素材、壁紙づくりなどに使えます。</p>
+            <p>線をとても細くすると、細い線が重なった所ほど濃く見え、<strong>糸かけ曼荼羅</strong>（円に並べた釘に糸を掛けていく作品）のような、糸を重ねた風合いの模様も描けます。</p>
+        </section>
+
+        <section class="about-section">
+            <h2>使い方</h2>
+            <ol>
+                <li>「操作」の<strong>おまかせ</strong>（サイコロのボタン）を押すと、きれいな模様になりやすい数値がランダムに入ります。まずは何度か押してみてください。</li>
+                <li>気になる模様が出たら、<strong>R・r・D・N・a・b・M</strong> のスライダーや数値を少しずつ動かして形を整えます。</li>
+                <li><strong>色おまかせ</strong>で配色を変えたり、<strong>白地に黒</strong>・<strong>黒地に白</strong>で白黒にしたり、内側・外側・線の色と線の太さを自分で選んだりします。線をとても細くすると、薄い線が重なった所ほど濃くなり、鉛筆で描いたような繊細な模様になります。</li>
+                <li>「色」の<strong>線のみ・塗り＋線・塗りのみ</strong>のボタンで、描き方を切り替えられます。塗りつぶしは、線が重なった所が抜けて市松模様のように交互に塗られます。塗り色と濃さも選べます。</li>
+                <li>図の上でマウスのホイールやピンチ操作をすると、拡大して細部を見られます（最大10000%）。</li>
+                <li><strong>SVG・JPG・PNG</strong> で保存するか、X のロゴの<strong>シェア</strong>で今の模様の URL を共有します。URL を開くと同じ模様がそのまま再現されます。</li>
+                <li>2つの模様を<strong>開始に設定</strong>・<strong>終了に設定</strong>して<strong>再生</strong>（▶）を押すと、模様がなめらかに変わっていくアニメーションになります。「出力と共有」の<strong>動画</strong>を押すと、そのアニメーションを MP4 の動画で保存できます。<strong>おまかせ再生</strong>を押すと全画面になり、模様が自動でゆっくり変わり続けます（Esc で終了）。</li>
+            </ol>
+        </section>
+
+        <section class="about-section">
+            <h2>7つの数値の意味</h2>
+            <dl class="param-list">
+                <dt>R</dt><dd>外側の基準円の半径。r との比で、トロコイド部分の周期や閉じ方が大きく変わります。</dd>
+                <dt>r</dt><dd>内側を転がる円の半径。R−r が中心の動きの大きさに、(R−r)/r が内側の回転の周期になります。</dd>
+                <dt>D</dt><dd>線を描く点の、転がる円の中心からの距離を決める値（距離は r/D）。小さいほど外へ大きく振れ、大きいほど丸く控えめになります。</dd>
+                <dt>N</dt><dd>点を取る角度の進み方。M 分割した角度を N 個分ずつ進めて結ぶので、線を結ぶ順番が変わり、模様の表情ががらりと変わります。</dd>
+                <dt>a・b</dt><dd>リサージュ曲線の横方向・縦方向の係数。a=b では対称性が強く、a=-b では回転の向きの違いによる別の対称性が出やすくなります。</dd>
+                <dt>M</dt><dd>1周期を何分割して点を用意するか（解像度）。大きいほどなめらかになりますが、計算する点も増えます。</dd>
+            </dl>
+            <p>数式や、それぞれの数値が曲線にどう効くかは、<a href="Article">曼荼羅エクストリームの数学的原理</a>と、7つの数値を同時に動かして確かめられる<a href="Learning">7パラメーター連動ビュー</a>で詳しく解説しています。</p>
+        </section>
+
+        <section class="about-section">
+            <h2>作例</h2>
+            <p>画像を押すと、その数値と色で作図画面が開きます。そこから数値を少しずつ動かして、自分だけの模様に育ててみてください。</p>
+            <ul class="example-gallery">
+                <li><a href="./?R=9&amp;r=4&amp;D=20&amp;N=47&amp;a=1&amp;b=1&amp;M=101&amp;inner=0d1424&amp;outer=05070d&amp;line=ffd27a&amp;lw=0.01&amp;print=1"><img src="examples/itokake-gold.webp" alt="糸かけ曼荼羅のような金の糸の模様" width="240" height="240" loading="lazy" decoding="async"><span>糸かけ曼荼羅風（金）</span></a></li>
+                <li><a href="./?R=9&amp;r=4&amp;D=8&amp;N=37&amp;a=1&amp;b=1&amp;M=100&amp;inner=ffffff&amp;outer=eef3ff&amp;line=1a3a8a&amp;lw=0.008&amp;print=1"><img src="examples/itokake-blue.webp" alt="白地に青い糸を重ねた糸かけ曼荼羅風の模様" width="240" height="240" loading="lazy" decoding="async"><span>糸かけ曼荼羅風（青）</span></a></li>
+                <li><a href="./?R=9&amp;r=4&amp;D=0.71&amp;N=21&amp;a=6.911&amp;b=-6.911&amp;M=344&amp;inner=ffffff&amp;outer=ffffff&amp;line=000000&amp;lw=0.02&amp;print=1"><img src="examples/first.webp" alt="黒い細線が重なる円形の曼荼羅模様" width="240" height="240" loading="lazy" decoding="async"><span>はじめに表示される模様</span></a></li>
+                <li><a href="./?R=17&amp;r=8&amp;D=3.43&amp;N=31&amp;a=5&amp;b=5&amp;M=527&amp;inner=ffffff&amp;outer=ffffff&amp;line=000000&amp;lw=0.02&amp;print=1"><img src="examples/star-mesh.webp" alt="星形が編み目のように重なる模様" width="240" height="240" loading="lazy" decoding="async"><span>星形の編み目</span></a></li>
+                <li><a href="./?R=11&amp;r=5&amp;D=2&amp;N=29&amp;a=1&amp;b=1&amp;M=60&amp;inner=0d1424&amp;outer=05070d&amp;line=ffd27a&amp;lw=0.02&amp;print=1"><img src="examples/gold-flower.webp" alt="紺色の地に金色の花びらが広がるスピログラフ模様" width="240" height="240" loading="lazy" decoding="async"><span>金の花</span></a></li>
+                <li><a href="./?R=25&amp;r=11&amp;D=2.2&amp;N=19&amp;a=4&amp;b=4&amp;M=840&amp;inner=fff0f5&amp;outer=ffd0e0&amp;line=a01050&amp;lw=0.006&amp;print=1"><img src="examples/pink-ring.webp" alt="ピンクの細線が重なる輪の模様" width="240" height="240" loading="lazy" decoding="async"><span>ピンクの輪</span></a></li>
+                <li><a href="./?R=13&amp;r=6&amp;D=1.1&amp;N=7&amp;a=2&amp;b=2&amp;M=64&amp;inner=ffffff&amp;outer=ffffff&amp;line=c0392b&amp;lw=0.015&amp;print=1"><img src="examples/red-petals.webp" alt="赤い細線の花びらが重なる模様" width="240" height="240" loading="lazy" decoding="async"><span>赤い花びら</span></a></li>
+                <li><a href="./?R=16&amp;r=7&amp;D=0.9&amp;N=11&amp;a=8&amp;b=-8&amp;M=480&amp;inner=1a0a2a&amp;outer=05010a&amp;line=ff9ad5&amp;lw=0.006&amp;print=1"><img src="examples/purple-glow.webp" alt="暗い紫の地に光るような細線の模様" width="240" height="240" loading="lazy" decoding="async"><span>紫の光</span></a></li>
+            </ul>
+        </section>
+
+        <section class="about-section">
+            <h2>よくある質問</h2>
+            <h3>無料で使えますか？</h3>
+            <p>はい、すべての機能を無料で使えます。会員登録もいりません。</p>
+            <h3>スマートフォンでも使えますか？</h3>
+            <p>使えます。縦向きでは上に図、下に操作パネルが表示されます。ピンチで拡大、ドラッグで移動できます。</p>
+            <h3>糸かけ曼荼羅のような模様は描けますか？</h3>
+            <p>描けます。作例の「糸かけ曼荼羅風」を押すと、その設定で開きます。a と b を 1、D を大きめ（8〜20）にすると点が円に並び、M が釘の数、N が何本飛ばして糸を掛けるかに当たります。線太さを 0.01 くらいまで細くすると、糸を重ねたような風合いになります。本物の糸かけ曼荼羅の下絵や、配色を考えるときの試し描きにも使えます。</p>
+            <h3>スピログラフとは違うのですか？</h3>
+            <p>スピログラフ（円の中で歯車を転がして描くおもちゃ）の曲線はトロコイド曲線と呼ばれ、このツールの土台になっています。そこにリサージュ曲線の動きを足しているので、スピログラフだけでは描けない模様も作れます。</p>
+            <h3>曲線の中を塗りつぶせますか？</h3>
+            <p>できます。「色」の「塗り＋線」を押すと、Excel のフリーフォームと同じく、線が重なった所が抜けて交互に塗られます。「塗りのみ」なら、線を消して塗りだけにできます。曲線が始点に戻らないときは、最後の点から始点へ線を足して閉じてから塗ります。</p>
+            <h3>Excel 版はありますか？</h3>
+            <p>同じ曲線を Excel VBA で描く版もあります。作り方は開発者のブログで紹介しています。</p>
+        </section>
+
+        <p class="guide-cta"><a class="guide-back" href="./">作図画面で模様を描いてみる →</a></p>
+
+        <footer class="about-footer">
+            <p>開発：<a href="https://www.softex-celware.com/">SOFTEX-CELWARE</a>（<a href="https://twitter.com/aero_iki">@aero_iki</a>）｜<a href="Version">バージョン情報</a>｜<a href="https://github.com/YujiFukami/LissajousTrochoidDrawingTool">ソースコード（GitHub）</a></p>
+        </footer>
+    </article>
+</body>
+</html>

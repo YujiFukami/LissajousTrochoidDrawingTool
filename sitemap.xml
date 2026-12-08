@@ -54,12 +54,36 @@
   </url>
   <url>
     <loc>https://mandala.softex-celware.com/Article</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://mandala.softex-celware.com/Article"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mandala.softex-celware.com/en/Article"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mandala.softex-celware.com/en/Article"/>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mandala.softex-celware.com/Learning</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://mandala.softex-celware.com/Learning"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mandala.softex-celware.com/en/Learning"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mandala.softex-celware.com/en/Learning"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://mandala.softex-celware.com/en/Article</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://mandala.softex-celware.com/Article"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mandala.softex-celware.com/en/Article"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mandala.softex-celware.com/en/Article"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mandala.softex-celware.com/en/Learning</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://mandala.softex-celware.com/Learning"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mandala.softex-celware.com/en/Learning"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mandala.softex-celware.com/en/Learning"/>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

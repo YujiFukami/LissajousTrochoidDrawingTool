@@ -15,6 +15,9 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
     <link rel="canonical" href="https://mandala.softex-celware.com/Article">
+    <link rel="alternate" hreflang="ja" href="https://mandala.softex-celware.com/Article">
+    <link rel="alternate" hreflang="en" href="https://mandala.softex-celware.com/en/Article">
+    <link rel="alternate" hreflang="x-default" href="https://mandala.softex-celware.com/en/Article">
     <meta property="og:site_name" content="曼荼羅エクストリーム">
     <meta property="og:title" content="曼荼羅エクストリームの数学的原理 - リサージュ曲線と内トロコイド">
     <meta property="og:description" content="曼荼羅エクストリームで描画しているリサージュ x トロコイド曲線の計算原理を、7つのパラメーター R, r, D, N, a, b, M と数式で解説します。">
@@ -22,6 +25,7 @@
     <meta property="og:url" content="https://mandala.softex-celware.com/Article">
     <meta property="og:image" content="https://mandala.softex-celware.com/og.png">
     <meta property="og:locale" content="ja_JP">
+    <meta property="og:locale:alternate" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="description" content="曼荼羅エクストリームで描画しているリサージュ x トロコイド曲線の計算原理を、7つのパラメーター R, r, D, N, a, b, M と数式で解説します。">
     <script>
@@ -374,6 +378,32 @@
                 grid-column: auto;
             }
         }
+
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+            font-size: 13px;
+            color: #69757d;
+            white-space: nowrap;
+        }
+
+        .lang-switch a {
+            color: #0c5134;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .lang-switch a:hover {
+            text-decoration: underline;
+        }
+
+        .lang-switch a[aria-current] {
+            color: #69757d;
+            font-weight: 600;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body>
@@ -384,6 +414,7 @@
                 <a class="home-link" href="./">作図画面へ戻る</a>
             <a class="home-link" href="Guide">使い方・作例</a>
                 <a class="home-link" href="Learning" target="_blank" rel="noopener noreferrer">7パラメーター連動ビュー</a>
+                <span class="lang-switch" role="group" aria-label="言語 / Language"><a href="Article" hreflang="ja" aria-current="page">日本語</a> <span aria-hidden="true">|</span> <a href="en/Article" hreflang="en" lang="en">English</a></span>
             </div>
             <p class="lead">リサージュ曲線の周期性と、内トロコイドの回転運動を組み合わせることで、7つの数値パラメーターから複雑な幾何学模様を描画します。</p>
 

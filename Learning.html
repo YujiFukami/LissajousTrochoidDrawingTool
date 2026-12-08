@@ -11,6 +11,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>7パラメーター連動ビュー - 曼荼羅エクストリーム</title>
     <link rel="canonical" href="https://mandala.softex-celware.com/Learning">
+    <link rel="alternate" hreflang="ja" href="https://mandala.softex-celware.com/Learning">
+    <link rel="alternate" hreflang="en" href="https://mandala.softex-celware.com/en/Learning">
+    <link rel="alternate" hreflang="x-default" href="https://mandala.softex-celware.com/en/Learning">
     <meta property="og:site_name" content="曼荼羅エクストリーム">
     <meta property="og:title" content="7パラメーター連動ビュー - 曼荼羅エクストリーム">
     <meta property="og:description" content="曼荼羅エクストリームの7つのパラメーターが、ハイポサイクロイド、内トロコイド、リサージュ曲線、N/M結線、最終形へどう影響するかを同時に確認できる学習ビューです。">
@@ -18,6 +21,7 @@
     <meta property="og:url" content="https://mandala.softex-celware.com/Learning">
     <meta property="og:image" content="https://mandala.softex-celware.com/og.png">
     <meta property="og:locale" content="ja_JP">
+    <meta property="og:locale:alternate" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="description" content="曼荼羅エクストリームの7つのパラメーターが、ハイポサイクロイド、内トロコイド、リサージュ曲線、N/M結線、最終形へどう影響するかを同時に確認できる学習ビューです。">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -461,6 +465,32 @@
                 line-height: 1.35;
             }
         }
+
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+            font-size: 13px;
+            color: #69757d;
+            white-space: nowrap;
+        }
+
+        .lang-switch a {
+            color: #0c5134;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .lang-switch a:hover {
+            text-decoration: underline;
+        }
+
+        .lang-switch a[aria-current] {
+            color: #69757d;
+            font-weight: 600;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body>
@@ -472,6 +502,7 @@
                 <a class="link-button" href="./">作図画面へ戻る</a>
                 <a class="link-button" href="Guide">使い方・作例</a>
                 <a class="link-button" href="Article">原理の解説へ戻る</a>
+                <span class="lang-switch" role="group" aria-label="言語 / Language"><a href="Learning" hreflang="ja" aria-current="page">日本語</a> <span aria-hidden="true">|</span> <a href="en/Learning" hreflang="en" lang="en">English</a></span>
             </nav>
         </header>
 

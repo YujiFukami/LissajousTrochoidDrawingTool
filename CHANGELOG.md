@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 - 2026-12-08
+
+- Added English versions of the math explanation (`/en/Article`) and the 7-parameter viewer (`/en/Learning`), with hreflang on both languages, a "日本語｜English" switch, and sitemap entries. The English app and guide now link to them. Version history stays Japanese.
+
 ## 1.7.0 - 2026-12-08
 
 - Added an English version: `/en/` (drawing app) and `/en/Guide` (guide, parameters, examples, FAQ), written for English search ("online spirograph", "mandala generator", "string art", SVG for pen plotters / laser cutters). `script.js` picks its messages from `<html lang>` (`L(ja, en)`); the share URL and tweet text follow the page language. hreflang (ja / en / x-default = en) on both versions and in `sitemap.xml`. Article, Learning and Version stay Japanese.

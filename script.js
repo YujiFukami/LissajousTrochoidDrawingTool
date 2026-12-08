@@ -4,7 +4,7 @@ const L = (ja, en) => (LANG === 'en' ? en : ja);
 
 const AppConfig = {
     appName: L('曼荼羅エクストリーム', 'Mandala Extreme'),
-    version: '1.7.0',
+    version: '1.7.1',
     shareUrl: L('https://mandala.softex-celware.com/', 'https://mandala.softex-celware.com/en/'),
     developerUrl: 'https://www.softex-celware.com/',
     authorHandle: '@aero_iki',

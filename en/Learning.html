@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        // 旧アドレス（Render の静的サイト）で開かれたら、新しいアドレスの同じページへ移る（数値の ?R=… も引き継ぐ）
+        if (/\.onrender\.com$/i.test(location.hostname)) {
+            location.replace('https://mandala.softex-celware.com/en/Learning' + location.search + location.hash);
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spirograph Parameters Explained – Interactive Hypotrochoid × Lissajous Viewer | Mandala Extreme</title>
+    <meta name="description" content="Move 7 sliders (R, r, D, N, a, b, M) and watch a hypocycloid, hypotrochoid, Lissajous curve and N/M chord pattern combine into one spirograph mandala.">
+    <link rel="canonical" href="https://mandala.softex-celware.com/en/Learning">
+    <link rel="alternate" hreflang="ja" href="https://mandala.softex-celware.com/Learning">
+    <link rel="alternate" hreflang="en" href="https://mandala.softex-celware.com/en/Learning">
+    <link rel="alternate" hreflang="x-default" href="https://mandala.softex-celware.com/en/Learning">
+    <meta property="og:site_name" content="Mandala Extreme">
+    <meta property="og:title" content="7-Parameter Interactive Viewer – How Spirograph Parameters Shape the Curve | Mandala Extreme">
+    <meta property="og:description" content="See how each of Mandala Extreme's 7 parameters affects a hypocycloid, a hypotrochoid, a Lissajous curve, N/M chord connections and the final mandala, all at once.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mandala.softex-celware.com/en/Learning">
+    <meta property="og:image" content="https://mandala.softex-celware.com/og.png">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="7-Parameter Interactive Viewer – Spirograph Parameters Explained | Mandala Extreme">
+    <meta name="twitter:description" content="Move 7 sliders and watch a hypotrochoid and a Lissajous curve combine into one spirograph mandala.">
+    <meta name="twitter:image" content="https://mandala.softex-celware.com/og.png">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <style>
+        :root {
+            --bg: #f5f7f6;
+            --panel: #ffffff;
+            --line: #d8e1dc;
+            --text: #17231e;
+            --muted: #5a6862;
+            --green: #087847;
+            --green-dark: #075b38;
+            --blue: #0d6f9b;
+            --purple: #8b3f98;
+            --orange: #b4571b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            align-self: center;
+            margin-left: 6px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .lang-switch a {
+            color: #0c5134;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .lang-switch a:hover {
+            text-decoration: underline;
+        }
+
+        .lang-switch a[aria-current] {
+            color: #69757d;
+            pointer-events: none;
+        }
+
+        .lang-switch span {
+            color: #69757d;
+        }
+
+        .app {
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr);
+            min-height: 100dvh;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--line);
+            background: var(--panel);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(20px, 2.3vw, 28px);
+            letter-spacing: 0;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .link-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 34px;
+            padding: 7px 11px;
+            border: 1px solid rgba(8, 120, 71, 0.3);
+            border-radius: 6px;
+            background: #ffffff;
+            color: var(--green-dark);
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .link-button.primary {
+            border-color: var(--green);
+            background: var(--green);
+            color: #ffffff;
+        }
+
+        .link-button.primary:hover {
+            background: var(--green-dark);
+        }
+
+        button.link-button {
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 14px;
+            min-height: 0;
+            padding: 14px;
+        }
+
+        .controls {
+            min-height: 0;
+            overflow: auto;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            box-shadow: 0 10px 28px rgba(25, 45, 36, 0.08);
+        }
+
+        .controls h2,
+        .views h2 {
+            margin: 0 0 10px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .control {
+            display: grid;
+            grid-template-columns: 34px minmax(0, 1fr) 66px;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 13px;
+        }
+
+        .control label {
+            font-weight: 800;
+        }
+
+        .control input[type="range"] {
+            width: 100%;
+            accent-color: var(--green);
+        }
+
+        .value {
+            padding: 4px 6px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: #fbfdfc;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            text-align: right;
+        }
+
+        .hint {
+            margin: 12px 0 0;
+            padding: 10px;
+            border-left: 4px solid var(--green);
+            border-radius: 6px;
+            background: #eef8f2;
+            color: var(--green-dark);
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.65;
+        }
+
+        .views {
+            min-height: 0;
+            overflow: auto;
+        }
+
+        .view-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(210px, 1fr));
+            gap: 12px;
+        }
+
+        .view-card {
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr) auto auto;
+            min-height: 0;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(25, 45, 36, 0.06);
+        }
+
+        .view-card.final {
+            grid-column: span 2;
+        }
+
+        .view-title {
+            padding: 10px 12px 6px;
+        }
+
+        .view-title h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .tag {
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: #eef3f0;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .tag.active {
+            background: #dff3e8;
+            color: var(--green-dark);
+        }
+
+        .canvas {
+            aspect-ratio: 1 / 1;
+            min-height: 0;
+            margin: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .canvas svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .motion-controls {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            align-items: center;
+            gap: 8px;
+            margin: 7px 12px 0;
+        }
+
+        .motion-controls label {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) 44px;
+            align-items: center;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .motion-controls input[type="range"] {
+            width: 100%;
+            accent-color: var(--blue);
+        }
+
+        .motion-value {
+            color: var(--text);
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+            text-align: right;
+        }
+
+        .motion-button {
+            min-height: 28px;
+            padding: 5px 9px;
+            border: 1px solid rgba(8, 120, 71, 0.3);
+            border-radius: 6px;
+            background: #ffffff;
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .motion-button:hover {
+            background: #eff8f3;
+            border-color: var(--green);
+        }
+
+        .caption {
+            min-height: 52px;
+            margin: 0;
+            padding: 9px 12px 12px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        @media (max-width: 980px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                overflow: visible;
+            }
+
+            .view-grid {
+                grid-template-columns: repeat(2, minmax(210px, 1fr));
+            }
+        }
+
+        @media (max-width: 620px) {
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .workspace {
+                padding: 10px;
+            }
+
+            .control {
+                grid-template-columns: 30px minmax(0, 1fr) 58px;
+            }
+
+            .view-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .view-card.final {
+                grid-column: auto;
+            }
+        }
+
+        @media (min-width: 1100px) and (orientation: landscape) {
+            body {
+                overflow: hidden;
+            }
+
+            .app {
+                height: 100dvh;
+                min-height: 0;
+                overflow: hidden;
+            }
+
+            header {
+                padding: 8px 14px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .link-button {
+                min-height: 30px;
+                padding: 6px 10px;
+                font-size: 13px;
+            }
+
+            .workspace {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-template-rows: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                height: 100%;
+                overflow: hidden;
+                padding: 8px;
+            }
+
+            .controls {
+                grid-column: 1;
+                grid-row: 1;
+                padding: 10px;
+            }
+
+            .controls h2 {
+                margin-bottom: 8px;
+            }
+
+            .control {
+                grid-template-columns: 28px minmax(0, 1fr) 58px;
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+
+            .hint {
+                margin-top: 10px;
+                padding: 9px;
+                font-size: 12px;
+                line-height: 1.5;
+            }
+
+            .views,
+            .view-grid {
+                display: contents;
+            }
+
+            .views h2 {
+                display: none;
+            }
+
+            .view-card {
+                min-height: 0;
+            }
+
+            .view-card.final {
+                grid-column: auto;
+            }
+
+            .view-title {
+                padding: 8px 10px 4px;
+            }
+
+            .view-title h3 {
+                margin-bottom: 4px;
+                font-size: 15px;
+            }
+
+            .tags {
+                gap: 4px;
+            }
+
+            .tag {
+                padding: 1px 5px;
+                font-size: 11px;
+            }
+
+            .canvas {
+                aspect-ratio: auto;
+                height: 100%;
+                min-height: 0;
+                margin: 0 10px;
+            }
+
+            .motion-controls {
+                gap: 6px;
+                margin: 5px 10px 0;
+            }
+
+            .motion-controls label {
+                grid-template-columns: auto minmax(0, 1fr) 38px;
+                gap: 5px;
+                font-size: 11px;
+            }
+
+            .motion-button {
+                min-height: 25px;
+                padding: 4px 7px;
+                font-size: 11px;
+            }
+
+            .caption {
+                min-height: 0;
+                padding: 6px 10px 8px;
+                font-size: 11px;
+                line-height: 1.35;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header>
+            <h1>7-Parameter Interactive Viewer</h1>
+            <nav class="actions" aria-label="Page navigation">
+                <button class="link-button primary" type="button" id="applyToDrawing">Open in drawing app</button>
+                <a class="link-button" href="./">Back to the app</a>
+                <a class="link-button" href="Guide">Guide &amp; examples</a>
+                <a class="link-button" href="Article">How it works</a>
+                <span class="lang-switch" role="group" aria-label="Language"><a href="../Learning" hreflang="ja" lang="ja">日本語</a> <span aria-hidden="true">|</span> <a href="Learning" hreflang="en" aria-current="page">English</a></span>
+            </nav>
+        </header>
+
+        <main class="workspace">
+            <aside class="controls">
+                <h2>Shared parameters</h2>
+                <div class="control"><label for="R">R</label><input id="R" type="range" min="5" max="30" step="1" value="9"><span class="value" data-value="R"></span></div>
+                <div class="control"><label for="r">r</label><input id="r" type="range" min="2" max="14" step="1" value="4"><span class="value" data-value="r"></span></div>
+                <div class="control"><label for="D">D</label><input id="D" type="range" min="0.4" max="20" step="0.01" value="1.32"><span class="value" data-value="D"></span></div>
+                <div class="control"><label for="N">N</label><input id="N" type="range" min="1" max="100" step="1" value="44"><span class="value" data-value="N"></span></div>
+                <div class="control"><label for="a">a</label><input id="a" type="range" min="-9" max="9" step="1" value="-1"><span class="value" data-value="a"></span></div>
+                <div class="control"><label for="b">b</label><input id="b" type="range" min="-9" max="9" step="1" value="1"><span class="value" data-value="b"></span></div>
+                <div class="control"><label for="M">M</label><input id="M" type="range" min="80" max="800" step="1" value="200"><span class="value" data-value="M"></span></div>
+                <p class="hint">The same 7 values feed every view at once. The green tags on each view show which parameters directly affect that drawing.</p>
+            </aside>
+
+            <section class="views">
+                <h2>5 linked views</h2>
+                <div class="view-grid">
+                    <article class="view-card" data-view="hypocycloid">
+                        <div class="view-title">
+                            <h3>Hypocycloid</h3>
+                            <div class="tags"><span class="tag active">R</span><span class="tag active">r</span><span class="tag">D</span><span class="tag">N</span><span class="tag">a</span><span class="tag">b</span><span class="tag">M</span></div>
+                        </div>
+                        <div class="canvas" data-canvas></div>
+                        <p class="caption">The basic shape: trace a point on the rim of a small circle rolling inside a big one. The ratio of R to r decides how the curve closes.</p>
+                    </article>
+
+                    <article class="view-card" data-view="hypotrochoid">
+                        <div class="view-title">
+                            <h3>Hypotrochoid</h3>
+                            <div class="tags"><span class="tag active">R</span><span class="tag active">r</span><span class="tag active">D</span><span class="tag">N</span><span class="tag">a</span><span class="tag">b</span><span class="tag">M</span></div>
+                        </div>
+                        <div class="canvas" data-canvas></div>
+                        <p class="caption">D sets the pen distance d = r/D from the small circle's center. The smaller D is, the farther the curve swings outward.</p>
+                    </article>
+
+                    <article class="view-card" data-view="lissajous">
+                        <div class="view-title">
+                            <h3>Lissajous curve</h3>
+                            <div class="tags"><span class="tag">R</span><span class="tag">r</span><span class="tag">D</span><span class="tag">N</span><span class="tag active">a</span><span class="tag active">b</span><span class="tag">M</span></div>
+                        </div>
+                        <div class="canvas" data-canvas></div>
+                        <p class="caption">a and b are the horizontal and vertical frequency ratios. This is the motion of the center in the final shape.</p>
+                    </article>
+
+                    <article class="view-card" data-view="stepcircle">
+                        <div class="view-title">
+                            <h3>N/M connections</h3>
+                            <div class="tags"><span class="tag">R</span><span class="tag">r</span><span class="tag">D</span><span class="tag active">N</span><span class="tag">a</span><span class="tag">b</span><span class="tag active">M</span></div>
+                        </div>
+                        <div class="canvas" data-canvas></div>
+                        <p class="caption">Divide a circle into M points and connect every N-th point, like string art. This isolates the drawing order and line density.</p>
+                    </article>
+
+                    <article class="view-card final" data-view="combined">
+                        <div class="view-title">
+                            <h3>Final: Lissajous × hypotrochoid</h3>
+                            <div class="tags"><span class="tag active">R</span><span class="tag active">r</span><span class="tag active">D</span><span class="tag active">N</span><span class="tag active">a</span><span class="tag active">b</span><span class="tag active">M</span></div>
+                        </div>
+                        <div class="canvas" data-canvas></div>
+                        <p class="caption">The final formula, where all 7 parameters act together. Compare it with the 4 views above to see which value shapes which part.</p>
+                    </article>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        (() => {
+            const svgNS = 'http://www.w3.org/2000/svg';
+            const size = 800;
+            const marginRatio = 0.08;
+            const controls = Object.fromEntries(
+                ['R', 'r', 'D', 'N', 'a', 'b', 'M'].map((key) => [key, document.getElementById(key)])
+            );
+            const motionState = {
+                hypocycloid: { progress: 0, playing: false },
+                hypotrochoid: { progress: 0, playing: false }
+            };
+            let lastMotionTime = 0;
+            let motionFrame = null;
+
+            function format(value) {
+                return Number(value).toFixed(3).replace(/\.?0+$/, '');
+            }
+
+            function getParams() {
+                const params = Object.fromEntries(
+                    Object.entries(controls).map(([key, input]) => [key, Number(input.value)])
+                );
+                Object.entries(params).forEach(([key, value]) => {
+                    document.querySelector(`[data-value="${key}"]`).textContent = format(value);
+                });
+                return params;
+            }
+
+            function gcd(a, b) {
+                const absA = Math.abs(Math.round(a));
+                const absB = Math.abs(Math.round(b));
+                if (!absB) return absA;
+                return gcd(absB, absA % absB);
+            }
+
+            function lcm(a, b) {
+                return Math.abs(Math.round(a) * Math.round(b)) / gcd(a, b);
+            }
+
+            function closedTheta(params) {
+                const R = Math.max(params.R, 2);
+                const r = Math.min(Math.max(params.r, 1), R - 0.5);
+                const rotations = Number.isInteger(R) && Number.isInteger(r)
+                    ? Math.max(1, lcm(R, r) / R)
+                    : 6;
+                return 2 * Math.PI * rotations;
+            }
+
+            function ensureMotionControls(card, key) {
+                let controlsNode = card.querySelector('[data-motion-controls]');
+                if (controlsNode) return controlsNode;
+
+                controlsNode = document.createElement('div');
+                controlsNode.className = 'motion-controls';
+                controlsNode.dataset.motionControls = '';
+                controlsNode.innerHTML = [
+                    '<label>Position <input type="range" min="0" max="100" step="0.1" value="0" data-motion-progress><span class="motion-value" data-motion-value>0%</span></label>',
+                    '<button class="motion-button" type="button" data-motion-play>Play</button>',
+                    '<button class="motion-button" type="button" data-motion-stop>Stop</button>'
+                ].join('');
+
+                const caption = card.querySelector('.caption');
+                card.insertBefore(controlsNode, caption);
+
+                const slider = controlsNode.querySelector('[data-motion-progress]');
+                slider.addEventListener('input', () => {
+                    motionState[key].progress = Number(slider.value) / 100;
+                    motionState[key].playing = false;
+                    render();
+                });
+                controlsNode.querySelector('[data-motion-play]').addEventListener('click', () => {
+                    motionState[key].playing = true;
+                    startMotionLoop();
+                });
+                controlsNode.querySelector('[data-motion-stop]').addEventListener('click', () => {
+                    motionState[key].playing = false;
+                    updateMotionLoopState();
+                });
+                return controlsNode;
+            }
+
+            function updateMotionControls(card, key) {
+                const controlsNode = ensureMotionControls(card, key);
+                const value = Math.round(motionState[key].progress * 1000) / 10;
+                controlsNode.querySelector('[data-motion-progress]').value = String(value);
+                controlsNode.querySelector('[data-motion-value]').textContent = `${format(value)}%`;
+            }
+
+            function buildDrawingUrl(params) {
+                const url = new URL('./', window.location.href);
+                Object.entries(params).forEach(([key, value]) => {
+                    url.searchParams.set(key, format(value));
+                });
+                url.searchParams.set('inner', 'ffffff');
+                url.searchParams.set('outer', 'ffffff');
+                url.searchParams.set('line', 'b4571b');
+                url.searchParams.set('lw', '0.05');
+                url.searchParams.set('print', '1');
+                return url.toString();
+            }
+
+            function applyToDrawingPage() {
+                window.location.href = buildDrawingUrl(getParams());
+            }
+
+            function hypotrochoid(params, circlePoint) {
+                const R = Math.max(params.R, 2);
+                const r = Math.min(Math.max(params.r, 1), R - 0.5);
+                const d = circlePoint ? r : r / Math.max(params.D, 0.1);
+                const rotations = Number.isInteger(R) && Number.isInteger(r) ? Math.max(1, lcm(R, r) / R) : 6;
+                const count = 1400;
+                const points = [];
+                for (let i = 0; i <= count; i += 1) {
+                    const theta = (2 * Math.PI * rotations * i) / count;
+                    points.push({
+                        x: (R - r) * Math.cos(theta) + d * Math.cos(((R - r) / r) * theta),
+                        y: (R - r) * Math.sin(theta) - d * Math.sin(((R - r) / r) * theta)
+                    });
+                }
+                return points;
+            }
+
+            function lissajous(params) {
+                const points = [];
+                const count = 1400;
+                for (let i = 0; i <= count; i += 1) {
+                    const theta = (2 * Math.PI * i) / count;
+                    points.push({
+                        x: 5 * Math.cos(params.a * theta),
+                        y: 5 * Math.sin(params.b * theta)
+                    });
+                }
+                return points;
+            }
+
+            function stepCircle(params) {
+                const M = Math.max(3, Math.round(params.M));
+                const N = Math.max(1, Math.round(params.N));
+                const points = [];
+                for (let i = 0; i <= M; i += 1) {
+                    const index = (i * N) % M;
+                    const theta = (2 * Math.PI * index) / M;
+                    points.push({ x: Math.cos(theta), y: Math.sin(theta) });
+                }
+                return points;
+            }
+
+            function combined(params) {
+                const R = Math.max(params.R, 2);
+                const r = Math.min(Math.max(params.r, 1), R - 0.5);
+                const distance = r / Math.max(params.D, 0.1);
+                const M = Math.max(10, Math.round(params.M));
+                const thetaStep = (2 * Math.PI * Math.round(params.N)) / M;
+                const rotationCount = Number.isInteger(R) && Number.isInteger(r) ? lcm(R, r) / R : 10;
+                const pointCount = Math.max(M, Math.round(M * rotationCount));
+                const points = [];
+                for (let i = 0; i <= pointCount + 1; i += 1) {
+                    const theta = thetaStep * i;
+                    points.push({
+                        x: (R - r) * Math.cos(params.a * theta) +
+                            distance * Math.cos(((R - r) / r) * theta),
+                        y: (R - r) * Math.sin(params.b * theta) -
+                            distance * Math.sin(((R - r) / r) * theta)
+                    });
+                }
+                return points;
+            }
+
+            function transformFor(points) {
+                const bounds = points.reduce((acc, point) => ({
+                    minX: Math.min(acc.minX, point.x),
+                    maxX: Math.max(acc.maxX, point.x),
+                    minY: Math.min(acc.minY, point.y),
+                    maxY: Math.max(acc.maxY, point.y)
+                }), { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity });
+                const rangeX = Math.max(bounds.maxX - bounds.minX, 1);
+                const rangeY = Math.max(bounds.maxY - bounds.minY, 1);
+                const scale = Math.min(
+                    (size * (1 - marginRatio * 2)) / rangeX,
+                    (size * (1 - marginRatio * 2)) / rangeY
+                );
+                const offsetX = size * marginRatio - bounds.minX * scale;
+                const offsetY = size * marginRatio - bounds.minY * scale;
+                return {
+                    x: (value) => value * scale + offsetX,
+                    y: (value) => value * scale + offsetY,
+                    scale
+                };
+            }
+
+            function polyline(points, transform) {
+                return points.map((point) => `${transform.x(point.x)},${transform.y(point.y)}`).join(' ');
+            }
+
+            // 1デバイスピクセル未満の線はブラウザによって薄いアルファで描かれ霞むため下限を設ける。
+            function hairlineSafeWidth(width) {
+                return Math.max(width, 1 / (window.devicePixelRatio || 1));
+            }
+
+            function makeSvg(points, stroke, extraDraw = null, transformPoints = points) {
+                const transform = transformFor(transformPoints);
+                const svg = document.createElementNS(svgNS, 'svg');
+                svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+                svg.setAttribute('role', 'img');
+
+                const bg = document.createElementNS(svgNS, 'rect');
+                bg.setAttribute('width', size);
+                bg.setAttribute('height', size);
+                bg.setAttribute('fill', '#fff');
+
+                const axisX = document.createElementNS(svgNS, 'line');
+                axisX.setAttribute('x1', 0);
+                axisX.setAttribute('x2', size);
+                axisX.setAttribute('y1', size / 2);
+                axisX.setAttribute('y2', size / 2);
+                axisX.setAttribute('stroke', '#dbe4df');
+                axisX.setAttribute('stroke-width', 1);
+
+                const axisY = document.createElementNS(svgNS, 'line');
+                axisY.setAttribute('x1', size / 2);
+                axisY.setAttribute('x2', size / 2);
+                axisY.setAttribute('y1', 0);
+                axisY.setAttribute('y2', size);
+                axisY.setAttribute('stroke', '#dbe4df');
+                axisY.setAttribute('stroke-width', 1);
+
+                const curve = document.createElementNS(svgNS, 'polyline');
+                curve.setAttribute('points', polyline(points, transform));
+                curve.setAttribute('fill', 'none');
+                curve.setAttribute('stroke', stroke);
+                curve.setAttribute('stroke-width', hairlineSafeWidth(1.15));
+                curve.setAttribute('vector-effect', 'non-scaling-stroke');
+                curve.setAttribute('opacity', 0.9);
+
+                svg.append(bg, axisX, axisY, curve);
+                if (extraDraw) extraDraw(svg, transform);
+                return svg;
+            }
+
+            function drawGeneratorCircles(svg, transform, params, circlePoint, progress = 0) {
+                const R = Math.max(params.R, 2);
+                const r = Math.min(Math.max(params.r, 1), R - 0.5);
+                const d = circlePoint ? r : r / Math.max(params.D, 0.1);
+                const theta = -closedTheta(params) * progress;
+                const innerCenterX = (R - r) * Math.cos(theta);
+                const innerCenterY = (R - r) * Math.sin(theta);
+                const pointX = innerCenterX + d * Math.cos(((R - r) / r) * theta);
+                const pointY = innerCenterY - d * Math.sin(((R - r) / r) * theta);
+
+                const outer = document.createElementNS(svgNS, 'circle');
+                outer.setAttribute('cx', transform.x(0));
+                outer.setAttribute('cy', transform.y(0));
+                outer.setAttribute('r', R * transform.scale);
+                outer.setAttribute('fill', 'none');
+                outer.setAttribute('stroke', '#98a9a0');
+                outer.setAttribute('stroke-width', 1.4);
+                outer.setAttribute('stroke-dasharray', '8 8');
+
+                const inner = document.createElementNS(svgNS, 'circle');
+                inner.setAttribute('cx', transform.x(innerCenterX));
+                inner.setAttribute('cy', transform.y(innerCenterY));
+                inner.setAttribute('r', r * transform.scale);
+                inner.setAttribute('fill', 'rgba(13, 111, 155, 0.08)');
+                inner.setAttribute('stroke', '#0d6f9b');
+                inner.setAttribute('stroke-width', 1.8);
+
+                const radiusLine = document.createElementNS(svgNS, 'line');
+                radiusLine.setAttribute('x1', transform.x(innerCenterX));
+                radiusLine.setAttribute('y1', transform.y(innerCenterY));
+                radiusLine.setAttribute('x2', transform.x(pointX));
+                radiusLine.setAttribute('y2', transform.y(pointY));
+                radiusLine.setAttribute('stroke', '#b4571b');
+                radiusLine.setAttribute('stroke-width', 1.8);
+
+                const center = document.createElementNS(svgNS, 'circle');
+                center.setAttribute('cx', transform.x(innerCenterX));
+                center.setAttribute('cy', transform.y(innerCenterY));
+                center.setAttribute('r', 4);
+                center.setAttribute('fill', '#0d6f9b');
+
+                const point = document.createElementNS(svgNS, 'circle');
+                point.setAttribute('cx', transform.x(pointX));
+                point.setAttribute('cy', transform.y(pointY));
+                point.setAttribute('r', 6);
+                point.setAttribute('fill', '#b4571b');
+                point.setAttribute('stroke', '#fff');
+                point.setAttribute('stroke-width', 2);
+
+                svg.append(outer, inner, radiusLine, center, point);
+            }
+
+            function drawCirclePoints(svg, transform, params) {
+                const M = Math.max(3, Math.round(params.M));
+                const guide = document.createElementNS(svgNS, 'circle');
+                guide.setAttribute('cx', transform.x(0));
+                guide.setAttribute('cy', transform.y(0));
+                guide.setAttribute('r', transform.scale);
+                guide.setAttribute('fill', 'none');
+                guide.setAttribute('stroke', '#c9d5cf');
+                guide.setAttribute('stroke-width', 1.4);
+                svg.appendChild(guide);
+
+                for (let i = 0; i < M; i += 1) {
+                    const theta = (2 * Math.PI * i) / M;
+                    const marker = document.createElementNS(svgNS, 'circle');
+                    marker.setAttribute('cx', transform.x(Math.cos(theta)));
+                    marker.setAttribute('cy', transform.y(Math.sin(theta)));
+                    marker.setAttribute('r', i === 0 ? 5 : 3);
+                    marker.setAttribute('fill', i === 0 ? '#b4571b' : '#fff');
+                    marker.setAttribute('stroke', i === 0 ? '#b4571b' : '#52615a');
+                    marker.setAttribute('stroke-width', 1.4);
+                    svg.appendChild(marker);
+                }
+            }
+
+            function render() {
+                const params = getParams();
+                const views = {
+                    hypocycloid: [hypotrochoid(params, true), '#087847'],
+                    hypotrochoid: [hypotrochoid(params, false), '#0d6f9b'],
+                    lissajous: [lissajous(params), '#8b3f98'],
+                    stepcircle: [stepCircle(params), '#2f6f9f'],
+                    combined: [combined(params), '#b4571b']
+                };
+
+                Object.entries(views).forEach(([key, [points, color]]) => {
+                    const card = document.querySelector(`[data-view="${key}"]`);
+                    const canvas = card.querySelector('[data-canvas]');
+                    let svg;
+                    if (key === 'stepcircle') {
+                        svg = makeSvg(points, color, (node, transform) => drawCirclePoints(node, transform, params));
+                    } else if (key === 'hypocycloid' || key === 'hypotrochoid') {
+                        const R = Math.max(params.R, 2);
+                        const transformPoints = [
+                            ...points,
+                            { x: -R, y: -R },
+                            { x: R, y: R }
+                        ];
+                        svg = makeSvg(
+                            points,
+                            color,
+                            (node, transform) => drawGeneratorCircles(
+                                node,
+                                transform,
+                                params,
+                                key === 'hypocycloid',
+                                motionState[key].progress
+                            ),
+                            transformPoints
+                        );
+                        updateMotionControls(card, key);
+                    } else {
+                        svg = makeSvg(points, color);
+                    }
+                    canvas.replaceChildren(svg);
+                });
+            }
+
+            function updateMotionLoopState() {
+                const isPlaying = Object.values(motionState).some((state) => state.playing);
+                if (!isPlaying && motionFrame) {
+                    cancelAnimationFrame(motionFrame);
+                    motionFrame = null;
+                    lastMotionTime = 0;
+                }
+            }
+
+            function startMotionLoop() {
+                if (motionFrame) return;
+                lastMotionTime = 0;
+                const step = (time) => {
+                    if (!lastMotionTime) lastMotionTime = time;
+                    const delta = Math.min(time - lastMotionTime, 80);
+                    lastMotionTime = time;
+                    let isPlaying = false;
+
+                    Object.values(motionState).forEach((state) => {
+                        if (!state.playing) return;
+                        state.progress = (state.progress + delta / 7000) % 1;
+                        isPlaying = true;
+                    });
+
+                    if (isPlaying) {
+                        render();
+                        motionFrame = requestAnimationFrame(step);
+                    } else {
+                        motionFrame = null;
+                        lastMotionTime = 0;
+                    }
+                };
+                motionFrame = requestAnimationFrame(step);
+            }
+
+            Object.values(controls).forEach((input) => input.addEventListener('input', render));
+            document.getElementById('applyToDrawing').addEventListener('click', applyToDrawingPage);
+            render();
+        })();
+    </script>
+</body>
+</html>

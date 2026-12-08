@@ -4,7 +4,9 @@
 
 公開URL:
 
-https://lissajoustrochoiddrawingtool.onrender.com/Top
+https://mandala.softex-celware.com/
+
+（2026-12-08 の v1.4.0 で Render から Cloudflare Pages に移しました。旧アドレス https://lissajoustrochoiddrawingtool.onrender.com/ は新アドレスへ 301 転送します）
 
 ## 主な機能
 
@@ -41,12 +43,12 @@ http://localhost:3000/
 現在の図形状態はURLクエリに保存されます。
 
 ```text
-https://lissajoustrochoiddrawingtool.onrender.com/Top?R=9&r=4&D=0.71&N=21&a=6.911&b=-6.911&M=344&inner=ffffff&outer=ffffff&line=000000&lw=0.05&print=1
+https://mandala.softex-celware.com/?R=9&r=4&D=0.71&N=21&a=6.911&b=-6.911&M=344&inner=ffffff&outer=ffffff&line=000000&lw=0.05&print=1
 ```
 
 ## 数学的原理の記事
 
-リサージュ曲線と内トロコイドを組み合わせた計算原理は [Article.html](Article.html) にまとめています。
+リサージュ曲線と内トロコイドを組み合わせた計算原理は [Article.html](Article.html)（公開時は `/Article`）にまとめています。
 7つのパラメーターが各基礎曲線にどう効くかを同時確認する連動ビューは [Learning.html](Learning.html) です。
 
 ## アニメーション
@@ -64,6 +66,20 @@ https://lissajoustrochoiddrawingtool.onrender.com/Top?R=9&r=4&D=0.71&N=21&a=6.91
 アプリ画面の `Version` リンクから別タブで確認できます。
 
 詳細な更新履歴は [CHANGELOG.md](CHANGELOG.md)、運用ルールは [VERSIONING.md](VERSIONING.md) を参照してください。
+
+## 公開（Cloudflare Pages）
+
+公開用のファイルだけを `dist/` に集めて、Cloudflare Pages のプロジェクト `mandala-extreme` に上げます。
+
+```powershell
+npm.cmd run deploy
+```
+
+- 正式なアドレス：https://mandala.softex-celware.com/ （Wix の DNS に CNAME `mandala` → `mandala-extreme.pages.dev`）
+- `mandala-extreme.pages.dev` は `_headers` で検索に載せない（noindex）
+- `/Top`・`/Top.html` は `_redirects` で `/` へ転送
+- 公開するファイルを増やしたら `scripts/build-dist.js` の一覧に足す
+- Render（旧アドレス）は `app.js` が新アドレスへ 301 転送するだけになっている
 
 ## GitHubへpushする場合
 

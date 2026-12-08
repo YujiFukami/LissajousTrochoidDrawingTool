@@ -1,13 +1,14 @@
 {
   "name": "lissajous-trochoid-drawing-tool",
-  "version": "1.3.3",
+  "version": "1.4.0",
   "description": "リサージュ曲線とトロコイド曲線を組み合わせた幾何学模様を作成できるWeb作図ツール",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
-    "build": "echo 'No build step required for this static app'",
-    "test": "echo 'No tests specified'"
+    "build": "node scripts/build-dist.js",
+    "test": "echo 'No tests specified'",
+    "deploy": "node scripts/deploy.js"
   },
   "dependencies": {},
   "devDependencies": {
@@ -32,5 +33,6 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/YujiFukami/LissajousTrochoidDrawingTool.git"
-  }
+  },
+  "homepage": "https://mandala.softex-celware.com/"
 }

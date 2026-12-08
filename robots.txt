@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lissajoustrochoiddrawingtool.onrender.com/sitemap.xml
+Sitemap: https://mandala.softex-celware.com/sitemap.xml

@@ -1,7 +1,7 @@
 const AppConfig = {
     appName: '曼荼羅エクストリーム',
-    version: '1.3.3',
-    shareUrl: 'https://lissajoustrochoiddrawingtool.onrender.com/Top',
+    version: '1.4.0',
+    shareUrl: 'https://mandala.softex-celware.com/',
     developerUrl: 'https://www.softex-celware.com/',
     authorHandle: '@aero_iki',
     svgNS: 'http://www.w3.org/2000/svg',
@@ -160,7 +160,7 @@ const DOM = {
         ];
 
         if (required.some((element) => !element)) {
-            throw new Error('Required DOM element is missing. Check Top.html IDs.');
+            throw new Error('Required DOM element is missing. Check index.html IDs.');
         }
     }
 };

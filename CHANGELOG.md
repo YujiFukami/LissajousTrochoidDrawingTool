@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0 - 2026-12-08
+
+- Moved hosting from Render to Cloudflare Pages at `https://mandala.softex-celware.com/`.
+- Made `/` the single canonical URL for the drawing page (renamed `Top.html` to `index.html`; `/Top` and `/Top.html` redirect to `/` with the query string kept).
+- Changed `app.js` so requests to the old `*.onrender.com` host get a 301 redirect to the new domain with the path and query kept. Locally it still serves the files, with clean URLs like Cloudflare Pages.
+- Added a crawlable "about" section under the drawing app: what the tool is, how to use it, the meaning of the 7 parameters, examples, and FAQ.
+- Added canonical URLs and OGP tags to `Article`, `Learning`, and `Version`, and switched internal links to clean URLs.
+- Added a 1200x630 `og.png` share image and switched the Twitter card to `summary_large_image`.
+- Updated `robots.txt` and `sitemap.xml` for the new domain.
+- Added `_redirects` and `_headers` (noindex on `*.pages.dev`) for Cloudflare Pages.
+- Added `npm run build` (collects the public files into `dist/`) and `npm run deploy` (deploys `dist/` with wrangler).
+
 ## 1.3.3 - 2026-08-25
 
 - Fixed the faded, blurry curve rendering caused by sub-pixel stroke widths in current Chrome.

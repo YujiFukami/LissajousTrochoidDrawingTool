@@ -3,33 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="曼荼羅エクストリームは、リサージュ曲線とトロコイド曲線を組み合わせた幾何学模様を作成できる無料の作図ツールです。色やパラメータを調整し、SVG・PNG・JPG保存、URL共有、アニメーション再生ができます。">
-    <meta name="keywords" content="リサージュ曲線,トロコイド曲線,曼荼羅,幾何学模様,作図ツール,SVG,PNG,JPG,アニメーション">
+    <meta name="description" content="曼荼羅エクストリームは、リサージュ曲線とトロコイド曲線（スピログラフの曲線）を組み合わせて、曼荼羅のような幾何学模様をブラウザで描ける無料の作図ツールです。7つの数値と色を変えるだけで模様が変わり、SVG・PNG・JPGで保存、URLで共有、アニメーション再生ができます。インストール不要。">
+    <meta name="keywords" content="リサージュ曲線,トロコイド曲線,スピログラフ,ハイポトロコイド,曼荼羅,幾何学模様,作図ツール,数学アート,SVG">
     <meta name="google-site-verification" content="BCkxxXF01JPYe9KErP9csrh0MaeD4Ud-KBH7VhkosEM">
-    <title>曼荼羅エクストリーム - リサージュ曲線・トロコイド曲線の作図ツール</title>
-    <link rel="canonical" href="https://lissajoustrochoiddrawingtool.onrender.com/Top">
+    <title>曼荼羅エクストリーム｜リサージュ曲線×トロコイド曲線で幾何学模様を描く無料作図ツール</title>
+    <link rel="canonical" href="https://mandala.softex-celware.com/">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="app-icon.svg">
     <meta name="theme-color" content="#137349">
     <meta property="og:site_name" content="曼荼羅エクストリーム">
-    <meta property="og:title" content="曼荼羅エクストリーム - リサージュ曲線・トロコイド曲線の作図ツール">
+    <meta property="og:title" content="曼荼羅エクストリーム｜リサージュ曲線×トロコイド曲線の無料作図ツール">
     <meta property="og:description" content="リサージュ曲線とトロコイド曲線を組み合わせた幾何学模様を作成できる無料Webアプリ。SVG・PNG・JPG保存、URL共有、アニメーション再生に対応。">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://lissajoustrochoiddrawingtool.onrender.com/Top">
-    <meta property="og:image" content="https://lissajoustrochoiddrawingtool.onrender.com/app-icon.svg">
+    <meta property="og:url" content="https://mandala.softex-celware.com/">
+    <meta property="og:image" content="https://mandala.softex-celware.com/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="曼荼羅エクストリームで描いたリサージュ×トロコイド曲線の幾何学模様">
     <meta property="og:locale" content="ja_JP">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="曼荼羅エクストリーム - リサージュ曲線・トロコイド曲線の作図ツール">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="曼荼羅エクストリーム｜リサージュ曲線×トロコイド曲線の無料作図ツール">
     <meta name="twitter:description" content="色やパラメータを調整して幾何学模様を作成・保存・共有できる無料Webアプリです。">
-    <meta name="twitter:image" content="https://lissajoustrochoiddrawingtool.onrender.com/app-icon.svg">
+    <meta name="twitter:image" content="https://mandala.softex-celware.com/og.png">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "曼荼羅エクストリーム",
-      "alternateName": "Lissajous Trochoid Drawing Tool",
-      "url": "https://lissajoustrochoiddrawingtool.onrender.com/Top",
+      "alternateName": ["Mandala Extreme", "Lissajous Trochoid Drawing Tool"],
+      "url": "https://mandala.softex-celware.com/",
       "description": "リサージュ曲線とトロコイド曲線を組み合わせた幾何学模様を作成できる無料の作図ツールです。",
+      "image": "https://mandala.softex-celware.com/og.png",
+      "softwareVersion": "1.4.0",
+      "browserRequirements": "Requires JavaScript",
       "applicationCategory": "DesignApplication",
       "operatingSystem": "Web",
       "inLanguage": "ja",
@@ -57,7 +63,7 @@
 <body>
     <main class="center-wrapper">
         <section class="title-canvas" aria-label="描画エリア">
-            <h1 class="title">曼荼羅エクストリーム ver1.3.3</h1>
+            <h1 class="title">曼荼羅エクストリーム <span class="title-version">ver1.4.0</span></h1>
 
             <div id="svgContainer" class="drawing-container"></div>
 
@@ -190,9 +196,10 @@
                 </div>
 
                 <div class="social-section">
-                    <a class="version-link-button" href="Version.html" target="_blank" rel="noopener noreferrer" title="バージョン情報を別タブで開く">Version</a>
-                    <a class="version-link-button" href="Article.html" target="_blank" rel="noopener noreferrer" title="作図原理の解説を別タブで開く">原理の解説</a>
-                    <a class="version-link-button" href="Learning.html" target="_blank" rel="noopener noreferrer" title="7パラメーター連動ビューを別タブで開く">連動ビュー</a>
+                    <a class="version-link-button" href="#about" title="このツールの説明と使い方へ移動">使い方</a>
+                    <a class="version-link-button" href="Version" target="_blank" rel="noopener noreferrer" title="バージョン情報を別タブで開く">Version</a>
+                    <a class="version-link-button" href="Article" target="_blank" rel="noopener noreferrer" title="作図原理の解説を別タブで開く">原理の解説</a>
+                    <a class="version-link-button" href="Learning" target="_blank" rel="noopener noreferrer" title="7パラメーター連動ビューを別タブで開く">連動ビュー</a>
                     <button class="twitter-button common-button" id="tweetButton" type="button" title="Xで作品をシェア">
                         <span class="x-mark" aria-hidden="true">X</span>でシェア
                     </button>
@@ -204,6 +211,68 @@
             </section>
         </aside>
     </main>
+
+    <div class="scroll-hint">
+        <a href="#about">このツールについて・使い方 ↓</a>
+    </div>
+
+    <article id="about" class="about">
+        <section class="about-section">
+            <h2>曼荼羅エクストリームとは</h2>
+            <p>曼荼羅エクストリームは、<strong>リサージュ曲線</strong>と<strong>トロコイド曲線</strong>（スピログラフで描ける曲線）を組み合わせて、曼荼羅のような幾何学模様を描く無料の作図ツールです。ブラウザだけで動き、インストールや会員登録はいりません。</p>
+            <p>7つの数値を少し変えるだけで、花びら、星、編み目、渦のような模様へ次々に姿を変えます。気に入った模様は SVG・PNG・JPG で保存したり、URL で共有したりできます。数学の授業の教材、デザインの素材、壁紙づくりなどに使えます。</p>
+        </section>
+
+        <section class="about-section">
+            <h2>使い方</h2>
+            <ol>
+                <li><strong>数字おまかせ</strong>を押すと、きれいな模様になりやすい数値がランダムに入ります。まずは何度か押してみてください。</li>
+                <li>気になる模様が出たら、<strong>R・r・D・N・a・b・M</strong> のスライダーや数値を少しずつ動かして形を整えます。</li>
+                <li><strong>色おまかせ</strong>で配色を変えたり、内側・外側・線の色と線の太さを自分で選んだりします。</li>
+                <li>図の上でマウスのホイールやピンチ操作をすると、拡大して細部を見られます（最大10000%）。</li>
+                <li><strong>SVG・JPG・PNG</strong> で保存するか、<strong>Xでシェア</strong>で今の模様の URL を共有します。URL を開くと同じ模様がそのまま再現されます。</li>
+                <li>2つの模様を<strong>開始に設定</strong>・<strong>終了に設定</strong>して<strong>再生</strong>を押すと、模様がなめらかに変わっていくアニメーションになります。</li>
+            </ol>
+        </section>
+
+        <section class="about-section">
+            <h2>7つの数値の意味</h2>
+            <dl class="param-list">
+                <dt>R</dt><dd>外側の基準円の半径。r との比で、トロコイド部分の周期や閉じ方が大きく変わります。</dd>
+                <dt>r</dt><dd>内側を転がる円の半径。R−r が中心の動きの大きさに、(R−r)/r が内側の回転の周期になります。</dd>
+                <dt>D</dt><dd>線を描く点の、転がる円の中心からの距離を決める値（距離は r/D）。小さいほど外へ大きく振れ、大きいほど丸く控えめになります。</dd>
+                <dt>N</dt><dd>点を取る角度の進み方。M 分割した角度を N 個分ずつ進めて結ぶので、線を結ぶ順番が変わり、模様の表情ががらりと変わります。</dd>
+                <dt>a・b</dt><dd>リサージュ曲線の横方向・縦方向の係数。a=b では対称性が強く、a=-b では回転の向きの違いによる別の対称性が出やすくなります。</dd>
+                <dt>M</dt><dd>1周期を何分割して点を用意するか（解像度）。大きいほどなめらかになりますが、計算する点も増えます。</dd>
+            </dl>
+            <p>数式や、それぞれの数値が曲線にどう効くかは、<a href="Article">曼荼羅エクストリームの数学的原理</a>と、7つの数値を同時に動かして確かめられる<a href="Learning">7パラメーター連動ビュー</a>で詳しく解説しています。</p>
+        </section>
+
+        <section class="about-section">
+            <h2>作例</h2>
+            <p>押すと、その数値で作図画面が開きます。</p>
+            <ul class="example-list">
+                <li><a href="./?R=17&amp;r=8&amp;D=3.43&amp;N=31&amp;a=5&amp;b=5&amp;M=527&amp;inner=ffffff&amp;outer=ffffff&amp;line=000000&amp;lw=0.05&amp;print=1">細かな編み目の円環（R=17, r=8, N=31）</a></li>
+                <li><a href="./?R=13&amp;r=6&amp;D=2.34&amp;N=17&amp;a=7&amp;b=-7&amp;M=524&amp;inner=ffffff&amp;outer=ffffff&amp;line=000000&amp;lw=0.05&amp;print=1">星形が重なる模様（R=13, r=6, a=-b）</a></li>
+                <li><a href="./?R=9&amp;r=4&amp;D=5.63&amp;N=37&amp;a=7&amp;b=-7&amp;M=588&amp;inner=ffffff&amp;outer=ffffff&amp;line=000000&amp;lw=0.05&amp;print=1">花びらが広がる曼荼羅（R=9, r=4, N=37）</a></li>
+                <li><a href="./?R=9&amp;r=4&amp;D=0.71&amp;N=21&amp;a=6.911&amp;b=-6.911&amp;M=344&amp;inner=ffffff&amp;outer=ffffff&amp;line=000000&amp;lw=0.05&amp;print=1">はじめに表示される模様（R=9, r=4, N=21）</a></li>
+            </ul>
+        </section>
+
+        <section class="about-section">
+            <h2>よくある質問</h2>
+            <h3>無料で使えますか？</h3>
+            <p>はい、すべての機能を無料で使えます。会員登録もいりません。</p>
+            <h3>スマートフォンでも使えますか？</h3>
+            <p>使えます。縦向きでは上に図、下に操作パネルが表示されます。ピンチで拡大、ドラッグで移動できます。</p>
+            <h3>Excel 版はありますか？</h3>
+            <p>同じ曲線を Excel VBA で描く版もあります。作り方は開発者のブログで紹介しています。</p>
+        </section>
+
+        <footer class="about-footer">
+            <p>開発：<a href="https://www.softex-celware.com/">SOFTEX-CELWARE</a>（<a href="https://twitter.com/aero_iki">@aero_iki</a>）｜<a href="Version">バージョン情報</a>｜<a href="https://github.com/YujiFukami/LissajousTrochoidDrawingTool">ソースコード（GitHub）</a></p>
+        </footer>
+    </article>
 
     <script src="script.js"></script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8123425893198524" crossorigin="anonymous"></script>

@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>7パラメーター連動ビュー - 曼荼羅エクストリーム</title>
+    <link rel="canonical" href="https://mandala.softex-celware.com/Learning">
+    <meta property="og:site_name" content="曼荼羅エクストリーム">
+    <meta property="og:title" content="7パラメーター連動ビュー - 曼荼羅エクストリーム">
+    <meta property="og:description" content="曼荼羅エクストリームの7つのパラメーターが、ハイポサイクロイド、内トロコイド、リサージュ曲線、N/M結線、最終形へどう影響するかを同時に確認できる学習ビューです。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mandala.softex-celware.com/Learning">
+    <meta property="og:image" content="https://mandala.softex-celware.com/og.png">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="description" content="曼荼羅エクストリームの7つのパラメーターが、ハイポサイクロイド、内トロコイド、リサージュ曲線、N/M結線、最終形へどう影響するかを同時に確認できる学習ビューです。">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <style>
@@ -451,8 +460,8 @@
             <h1>7パラメーター連動ビュー</h1>
             <nav class="actions" aria-label="ページ移動">
                 <button class="link-button primary" type="button" id="applyToDrawing">作図画面に反映</button>
-                <a class="link-button" href="Top.html">作図画面へ戻る</a>
-                <a class="link-button" href="Article.html">原理の解説へ戻る</a>
+                <a class="link-button" href="./">作図画面へ戻る</a>
+                <a class="link-button" href="Article">原理の解説へ戻る</a>
             </nav>
         </header>
 
@@ -611,7 +620,7 @@
             }
 
             function buildDrawingUrl(params) {
-                const url = new URL('Top.html', window.location.href);
+                const url = new URL('./', window.location.href);
                 Object.entries(params).forEach(([key, value]) => {
                     url.searchParams.set(key, format(value));
                 });

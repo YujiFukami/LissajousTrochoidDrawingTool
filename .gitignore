@@ -13,3 +13,7 @@ desktop.ini
 # エディタ設定
 .vscode/
 .idea/
+
+# Cloudflare Pages に載せる公開用のファイル（npm run build で作る）
+dist/
+.wrangler/

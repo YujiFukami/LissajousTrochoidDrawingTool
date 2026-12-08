@@ -19,8 +19,11 @@ html,
 body {
     margin: 0;
     width: 100%;
-    height: 100%;
-    overflow: hidden;
+    overflow-x: hidden;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
@@ -542,4 +545,94 @@ input[type="color"] {
         grid-template-columns: auto 1fr;
         column-gap: 8px;
     }
+}
+
+/* ===== このツールについて（作図画面の下の読み物） ===== */
+.title-version {
+    font-size: 0.75em;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.scroll-hint {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0 14px;
+}
+
+.scroll-hint a {
+    padding: 6px 14px;
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--green);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.scroll-hint a:hover {
+    border-color: var(--green);
+}
+
+.about {
+    width: min(920px, calc(100% - 24px));
+    margin: 0 auto 40px;
+    padding: clamp(18px, 4vw, 40px);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    line-height: 1.85;
+}
+
+.about h2 {
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--panel-border);
+    font-size: clamp(20px, 2.6vw, 24px);
+}
+
+.about h3 {
+    margin: 18px 0 4px;
+    font-size: 17px;
+}
+
+.about-section + .about-section {
+    margin-top: 32px;
+}
+
+.about p,
+.about ol,
+.about ul {
+    margin: 0 0 12px;
+}
+
+.about a {
+    color: var(--green-dark);
+    font-weight: 700;
+}
+
+.param-list {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 8px 12px;
+    margin: 0 0 14px;
+}
+
+.param-list dt {
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 700;
+}
+
+.param-list dd {
+    margin: 0;
+}
+
+.about-footer {
+    margin-top: 32px;
+    padding-top: 14px;
+    border-top: 1px solid var(--panel-border);
+    color: var(--muted);
+    font-size: 14px;
 }

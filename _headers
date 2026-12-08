@@ -1,0 +1,6 @@
+# Cloudflare Pages の仮アドレス（*.pages.dev）は検索に載せない。正式は https://mandala.softex-celware.com/
+https://mandala-extreme.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.mandala-extreme.pages.dev/*
+  X-Robots-Tag: noindex

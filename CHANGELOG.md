@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.3 - 2026-12-10
+
+- Split auto show into two buttons: "おまかせ再生 / Auto show" runs inside the drawing on the left (an overlay canvas in the drawing container), and "全画面 / Full screen" is the previous full-screen show. Same scenes, 50 s scene changes and speeds.
+- The inline show puts a small bar right of the zoom buttons (pause, next, speed, exit) and updates the R, r, D, N, a, b, M boxes/sliders and the three colors about 10 times a second.
+- Stopping the inline show (exit, pressing the button again, Esc, or touching the control panel) restores the pattern from before it started, because the moving pattern (fractional R/r, per-scene point count and line width) cannot be reproduced exactly by the drawing page.
+
 ## 1.7.2 - 2026-12-10
 
 - The address bar no longer changes while you draw (removed `history.replaceState` on every redraw). The pattern URL (`?R=…`) is built only when sharing; the language switch builds it too.

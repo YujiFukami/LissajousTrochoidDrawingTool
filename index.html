@@ -47,7 +47,7 @@
       "url": "https://mandala.softex-celware.com/",
       "description": "スピログラフのような曲線（トロコイド曲線）とリサージュ曲線を組み合わせて、曼荼羅や糸かけ曼荼羅のような幾何学模様を描ける無料の作図ツールです。",
       "image": "https://mandala.softex-celware.com/og.png",
-      "softwareVersion": "1.7.2",
+      "softwareVersion": "1.7.3",
       "browserRequirements": "Requires JavaScript",
       "applicationCategory": "DesignApplication",
       "operatingSystem": "Web",
@@ -77,7 +77,7 @@
     <main class="center-wrapper">
         <section class="title-canvas" aria-label="描画エリア">
             <div class="title-row">
-                <h1 class="title">曼荼羅エクストリーム <span class="title-version">ver1.7.2</span></h1>
+                <h1 class="title">曼荼羅エクストリーム <span class="title-version">ver1.7.3</span></h1>
                 <nav class="lang-switch" aria-label="言語 / Language">
                     <a href="./" hreflang="ja" aria-current="page" data-keep-query>日本語</a>
                     <span aria-hidden="true">|</span>
@@ -92,6 +92,7 @@
                 <button class="zoom-button" id="zoomOut" type="button" title="縮小">-</button>
                 <button class="zoom-button" id="zoomReset" type="button" title="全体表示">Reset</button>
                 <span class="zoom-level" id="zoomLevel">100%</span>
+                <div class="inline-show-bar" id="inline-show-bar" hidden></div>
             </div>
 
             <canvas id="lissajousCanvas" class="drawing-canvas"></canvas>
@@ -172,7 +173,8 @@
                         <input type="number" id="animation-duration" min="0.5" max="60" step="0.5" value="5">
                         <span>秒</span>
                     </label>
-                    <button class="tool-button is-show" id="auto-show-button" type="button" title="全画面で、模様を自動でゆっくり動かし続ける（Esc で終了）"><i class="fas fa-tv"></i><span>おまかせ再生</span></button>
+                    <button class="tool-button is-show" id="auto-show-button" type="button" title="左の図の中で、模様を自動でゆっくり動かし続ける（数値も一緒に動きます。もう一度押すと止まります）" aria-pressed="false"><i class="fas fa-circle-play"></i><span>おまかせ再生</span></button>
+                    <button class="tool-button is-show is-show-full" id="auto-show-full-button" type="button" title="全画面で、模様を自動でゆっくり動かし続ける（Esc で終了）"><i class="fas fa-tv"></i><span>全画面</span></button>
                 </div>
                 <div class="player-bar">
                     <button class="player-button has-label" id="restore-animation-start" type="button" title="保存した開始状態へ戻す"><i class="fas fa-backward-step"></i><span>開始に戻る</span></button>

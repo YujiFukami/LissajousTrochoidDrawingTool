@@ -45,7 +45,7 @@
       "url": "https://mandala.softex-celware.com/en/",
       "description": "A free online spirograph and mandala generator that combines hypotrochoid (spirograph) curves with Lissajous curves to draw mandalas, string art patterns and geometric designs. Export SVG, PNG, JPG and MP4.",
       "image": "https://mandala.softex-celware.com/og.png",
-      "softwareVersion": "1.7.2",
+      "softwareVersion": "1.7.3",
       "browserRequirements": "Requires JavaScript",
       "applicationCategory": "DesignApplication",
       "operatingSystem": "Web",
@@ -76,7 +76,7 @@
     <main class="center-wrapper">
         <section class="title-canvas" aria-label="Drawing area">
             <div class="title-row">
-                <h1 class="title">Mandala Extreme <span class="title-version">ver1.7.2</span></h1>
+                <h1 class="title">Mandala Extreme <span class="title-version">ver1.7.3</span></h1>
                 <nav class="lang-switch" aria-label="Language">
                     <a href="../" hreflang="ja" lang="ja" data-keep-query>日本語</a>
                     <span aria-hidden="true">|</span>
@@ -91,6 +91,7 @@
                 <button class="zoom-button" id="zoomOut" type="button" title="Zoom out">-</button>
                 <button class="zoom-button" id="zoomReset" type="button" title="Fit to view">Reset</button>
                 <span class="zoom-level" id="zoomLevel">100%</span>
+                <div class="inline-show-bar" id="inline-show-bar" hidden></div>
             </div>
 
             <canvas id="lissajousCanvas" class="drawing-canvas"></canvas>
@@ -171,7 +172,8 @@
                         <input type="number" id="animation-duration" min="0.5" max="60" step="0.5" value="5">
                         <span>s</span>
                     </label>
-                    <button class="tool-button is-show" id="auto-show-button" type="button" title="Full screen: patterns keep changing slowly by themselves (Esc to exit)"><i class="fas fa-tv"></i><span>Auto show</span></button>
+                    <button class="tool-button is-show" id="auto-show-button" type="button" title="Keep the pattern changing slowly by itself in the drawing on the left (the values move too; press again to stop)" aria-pressed="false"><i class="fas fa-circle-play"></i><span>Auto show</span></button>
+                    <button class="tool-button is-show is-show-full" id="auto-show-full-button" type="button" title="Auto show in full screen (Esc to exit)"><i class="fas fa-tv"></i><span>Full screen</span></button>
                 </div>
                 <div class="player-bar">
                     <button class="player-button has-label" id="restore-animation-start" type="button" title="Go back to the start pattern"><i class="fas fa-backward-step"></i><span>To start</span></button>

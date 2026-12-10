@@ -1692,3 +1692,69 @@ input[type="color"] {
 .video-export-box button[hidden] {
     display: none;
 }
+
+/* ===== おまかせ再生（左の図の中で動かす） ===== */
+.tool-button.is-show + .tool-button.is-show {
+    margin-left: 0;
+}
+
+.tool-button.is-show[aria-pressed="true"] {
+    background: #7fe0a8;
+    border-color: #7fe0a8;
+    color: #10251a;
+}
+
+.tool-button.is-show[aria-pressed="true"] i {
+    color: #10251a;
+}
+
+.drawing-container.is-inline-show {
+    position: relative;
+    cursor: default;
+}
+
+.drawing-container .inline-show-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.inline-show-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: 9px;
+    background: #1f2a30;
+}
+
+.inline-show-bar[hidden] {
+    display: none;
+}
+
+.inline-show-bar button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 0 9px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 7px;
+    background: transparent;
+    color: #e8eef1;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.inline-show-bar button:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.inline-show-bar .auto-show-speed button {
+    min-height: 26px;
+    border-color: transparent;
+}

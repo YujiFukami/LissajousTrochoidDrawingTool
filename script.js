@@ -4,7 +4,7 @@ const L = (ja, en) => (LANG === 'en' ? en : ja);
 
 const AppConfig = {
     appName: L('曼荼羅エクストリーム', 'Mandala Extreme'),
-    version: '1.7.2',
+    version: '1.7.3',
     shareUrl: L('https://mandala.softex-celware.com/', 'https://mandala.softex-celware.com/en/'),
     developerUrl: 'https://www.softex-celware.com/',
     authorHandle: '@aero_iki',
@@ -1795,6 +1795,100 @@ class AutoShowManager {
     static hideTimer = null;
     static buffer = null;
     static lineScale = 1;
+    static mode = 'fullscreen';   // 'fullscreen'：全画面／'inline'：作図画面の左の図の中で動かす
+    static inlineCanvas = null;
+    static panelClock = 0;
+
+    // 操作のボタン（全画面と、図の下の小さなバーで同じ物を使う）
+    static barButtons() {
+        return `
+                <button type="button" data-act="pause" title="${L('一時停止（スペース）', 'Pause (Space)')}"><i class="fas fa-pause"></i><span>${L('一時停止', 'Pause')}</span></button>
+                <button type="button" data-act="next" title="${L('次の模様へ（→）', 'Next pattern (→)')}"><i class="fas fa-forward"></i><span>${L('次の模様', 'Next')}</span></button>
+                <span class="auto-show-speed" role="group" aria-label="${L('速さ', 'Speed')}">
+                    <button type="button" data-speed="slow">${L('ゆっくり', 'Slow')}</button>
+                    <button type="button" data-speed="normal">${L('ふつう', 'Normal')}</button>
+                    <button type="button" data-speed="fast">${L('はやい', 'Fast')}</button>
+                </span>
+                <button type="button" data-act="close" title="${L('終わる（Esc）', 'Exit (Esc)')}"><i class="fas fa-xmark"></i><span>${L('終了', 'Exit')}</span></button>`;
+    }
+
+    static onBarClick(event) {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button.dataset.speed) AutoShowManager.setSpeed(button.dataset.speed);
+        if (button.dataset.act === 'pause') AutoShowManager.togglePause();
+        if (button.dataset.act === 'next') AutoShowManager.startNextScene();
+        if (button.dataset.act === 'close') AutoShowManager.close();
+        if (AutoShowManager.mode === 'fullscreen') AutoShowManager.showBar();
+    }
+
+    static allBars() {
+        return [AutoShowManager.el, document.getElementById('inline-show-bar')].filter(Boolean);
+    }
+
+    static get canvas() {
+        return AutoShowManager.mode === 'inline'
+            ? AutoShowManager.inlineCanvas
+            : AutoShowManager.el.querySelector('canvas');
+    }
+
+    static hslToHex([h, s, l]) {
+        const hue = ((h % 360) + 360) % 360;
+        const sat = s / 100;
+        const lig = l / 100;
+        const k = (n) => (n + hue / 30) % 12;
+        const a = sat * Math.min(lig, 1 - lig);
+        const f = (n) => lig - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+        return ColorManager.rgbToHex([f(0), f(8), f(4)].map((v) => Math.round(v * 255)));
+    }
+
+    // 今見えている模様（切り替えの途中なら、半分を過ぎた方）の数値と色
+    static currentState() {
+        const scene = AutoShowManager.nextScene && AutoShowManager.fade >= 0.5
+            ? AutoShowManager.nextScene
+            : AutoShowManager.scene;
+        const params = AutoShowManager.paramsAt(scene);
+        const shift = scene.hueSpeed * scene.time;
+        const hex = (hsl) => AutoShowManager.hslToHex([hsl[0] + shift, hsl[1], hsl[2]]);
+        return {
+            params,
+            colors: {
+                inner: hex(scene.palette.inner),
+                outer: hex(scene.palette.outer),
+                line: hex(scene.palette.line),
+                fill: {
+                    mode: scene.palette.fillOpacity > 0 ? 'evenodd' : 'none',
+                    color: hex(scene.palette.fill),
+                    opacity: scene.palette.fillOpacity > 0 ? scene.palette.fillOpacity * 100 : undefined
+                },
+                lineVisible: scene.palette.lineVisible
+            }
+        };
+    }
+
+    // 図の中で動かしている間、右の操作パネルの数値と色も一緒に動かす
+    static updatePanel() {
+        const state = AutoShowManager.currentState();
+        Object.entries(state.params).forEach(([key, value]) => {
+            if (!DOM.params[key]) return;
+            const shown = key === 'M' || key === 'N' ? String(Math.round(value)) : ParameterManager.formatDisplayNumber(value);
+            DOM.params[key].display.value = shown;
+            DOM.params[key].slider.value = shown;
+        });
+        DOM.colors.inner.value = state.colors.inner;
+        DOM.colors.outer.value = state.colors.outer;
+        DOM.colors.line.value = state.colors.line;
+    }
+
+    // 図の中のおまかせ再生を止めたら、始める前の模様に戻す。
+    // （動いている模様は R・r が小数で、点の数・線の太さも場面ごとに決めているので、作図画面にそのまま写すと形が変わってしまう）
+    static restoreDrawing() {
+        if (!AutoShowManager.savedState) return;
+        ParameterManager.setDrawingState(AutoShowManager.savedState);
+        AutoShowManager.savedState = null;
+        FillManager.syncButtons();
+        DrawingController.updateAndDraw();
+    }
 
     // 決まった種から同じ乱数が出る（試すとき同じ動きを再現できるように）
     static makeRandom(seed) {
@@ -2016,30 +2110,34 @@ class AutoShowManager {
         el.innerHTML = `
             <canvas class="auto-show-canvas" aria-label="${L('おまかせ再生の模様', 'Auto Show pattern')}"></canvas>
             <div class="auto-show-brand">${L('曼荼羅エクストリーム', 'Mandala Extreme')}　mandala.softex-celware.com</div>
-            <div class="auto-show-bar" role="toolbar" aria-label="${L('おまかせ再生の操作', 'Auto Show controls')}">
-                <button type="button" data-act="pause" title="${L('一時停止（スペース）', 'Pause (Space)')}"><i class="fas fa-pause"></i><span>${L('一時停止', 'Pause')}</span></button>
-                <button type="button" data-act="next" title="${L('次の模様へ（→）', 'Next pattern (→)')}"><i class="fas fa-forward"></i><span>${L('次の模様', 'Next')}</span></button>
-                <span class="auto-show-speed" role="group" aria-label="${L('速さ', 'Speed')}">
-                    <button type="button" data-speed="slow">${L('ゆっくり', 'Slow')}</button>
-                    <button type="button" data-speed="normal">${L('ふつう', 'Normal')}</button>
-                    <button type="button" data-speed="fast">${L('はやい', 'Fast')}</button>
-                </span>
-                <button type="button" data-act="close" title="${L('終わる（Esc）', 'Exit (Esc)')}"><i class="fas fa-xmark"></i><span>${L('終了', 'Exit')}</span></button>
+            <div class="auto-show-bar" role="toolbar" aria-label="${L('おまかせ再生の操作', 'Auto Show controls')}">${AutoShowManager.barButtons()}
             </div>`;
         document.body.appendChild(el);
 
-        el.addEventListener('click', (event) => {
-            const button = event.target.closest('button');
-            if (!button) return;
-            if (button.dataset.speed) AutoShowManager.setSpeed(button.dataset.speed);
-            if (button.dataset.act === 'pause') AutoShowManager.togglePause();
-            if (button.dataset.act === 'next') AutoShowManager.startNextScene();
-            if (button.dataset.act === 'close') AutoShowManager.close();
-            AutoShowManager.showBar();
-        });
+        el.addEventListener('click', (event) => AutoShowManager.onBarClick(event));
         el.addEventListener('pointermove', () => AutoShowManager.showBar());
+
+        // 図の下（拡大・縮小の右）の小さな操作バー
+        const inlineBar = document.getElementById('inline-show-bar');
+        if (inlineBar) {
+            inlineBar.setAttribute('role', 'toolbar');
+            inlineBar.setAttribute('aria-label', L('おまかせ再生の操作', 'Auto Show controls'));
+            inlineBar.innerHTML = AutoShowManager.barButtons();
+            inlineBar.addEventListener('click', (event) => AutoShowManager.onBarClick(event));
+        }
+        // 図の中で動かしている間に、右の操作パネルを触ったら止める（始める前の模様に戻り、そこから続けて触れる）
+        const panel = document.querySelector('.control-container');
+        if (panel) {
+            panel.addEventListener('pointerdown', (event) => {
+                if (!AutoShowManager.running || AutoShowManager.mode !== 'inline') return;
+                if (event.target.closest('#auto-show-button, #auto-show-full-button')) return;
+                AutoShowManager.close();
+            }, true);
+        }
+
         document.addEventListener('keydown', (event) => {
             if (!AutoShowManager.running) return;
+            if (AutoShowManager.mode === 'inline' && event.target.closest && event.target.closest('input, textarea, select')) return;
             if (event.key === 'Escape') AutoShowManager.close();
             else if (event.key === ' ') { event.preventDefault(); AutoShowManager.togglePause(); }
             else if (event.key === 'ArrowRight') AutoShowManager.startNextScene();
@@ -2070,19 +2168,36 @@ class AutoShowManager {
         AutoShowManager.sceneClock = 0;
         AutoShowManager.paused = false;
         AutoShowManager.wasFullscreen = false;
-        el.hidden = false;
-        document.body.classList.add('is-auto-show');
+        AutoShowManager.panelClock = 0;
+        AutoShowManager.mode = options.inline ? 'inline' : 'fullscreen';
+        if (AutoShowManager.mode === 'inline') {
+            AutoShowManager.savedState = ParameterManager.getCurrentDrawingState();
+            // 左の図の上に、同じ大きさのキャンバスを重ねて動かす
+            const canvas = AutoShowManager.inlineCanvas || document.createElement('canvas');
+            canvas.className = 'inline-show-canvas';
+            canvas.setAttribute('aria-label', L('おまかせ再生の模様', 'Auto Show pattern'));
+            AutoShowManager.inlineCanvas = canvas;
+            DOM.svgContainer.appendChild(canvas);
+            DOM.svgContainer.classList.add('is-inline-show');
+            const bar = document.getElementById('inline-show-bar');
+            if (bar) bar.hidden = false;
+            const button = document.getElementById('auto-show-button');
+            if (button) button.setAttribute('aria-pressed', 'true');
+        } else {
+            el.hidden = false;
+            document.body.classList.add('is-auto-show');
+        }
         AutoShowManager.setSpeed(AutoShowManager.speedKey);
         AutoShowManager.updatePauseButton();
         AutoShowManager.resize();
         AutoShowManager.running = true;
 
-        if (options.fullscreen !== false && el.requestFullscreen) {
+        if (AutoShowManager.mode === 'fullscreen' && options.fullscreen !== false && el.requestFullscreen) {
             el.requestFullscreen()
                 .then(() => { AutoShowManager.wasFullscreen = true; })
                 .catch(() => { /* 全画面にできなくても、画面いっぱいの表示で続ける */ });
         }
-        AutoShowManager.showBar();
+        if (AutoShowManager.mode === 'fullscreen') AutoShowManager.showBar();
         AutoShowManager.lastNow = performance.now();
         if (options.manual) return;   // 試すとき：自分で step() を呼ぶ
         AutoShowManager.frameId = requestAnimationFrame((now) => AutoShowManager.loop(now));
@@ -2094,6 +2209,16 @@ class AutoShowManager {
         if (AutoShowManager.frameId !== null) cancelAnimationFrame(AutoShowManager.frameId);
         AutoShowManager.frameId = null;
         clearTimeout(AutoShowManager.hideTimer);
+        if (AutoShowManager.mode === 'inline') {
+            if (AutoShowManager.inlineCanvas) AutoShowManager.inlineCanvas.remove();
+            DOM.svgContainer.classList.remove('is-inline-show');
+            const bar = document.getElementById('inline-show-bar');
+            if (bar) bar.hidden = true;
+            const button = document.getElementById('auto-show-button');
+            if (button) button.setAttribute('aria-pressed', 'false');
+            AutoShowManager.restoreDrawing();
+            return;
+        }
         AutoShowManager.el.hidden = true;
         document.body.classList.remove('is-auto-show');
         if (document.fullscreenElement && document.exitFullscreen) {
@@ -2102,8 +2227,16 @@ class AutoShowManager {
     }
 
     static resize() {
-        const canvas = AutoShowManager.el.querySelector('canvas');
+        const canvas = AutoShowManager.canvas;
         const dpr = window.devicePixelRatio || 1;
+        if (AutoShowManager.mode === 'inline') {
+            const rect = DOM.svgContainer.getBoundingClientRect();
+            canvas.width = Math.max(1, Math.round(rect.width * dpr));
+            canvas.height = Math.max(1, Math.round(rect.height * dpr));
+            const lineCssInline = SVGRenderer.resolveStrokeWidth(ParameterManager.parseValue(DOM.colors.lineWidth.value));
+            AutoShowManager.lineScale = Math.max(0.15, lineCssInline) * dpr;
+            return;
+        }
         const width = Math.max(1, Math.round(window.innerWidth * dpr));
         const height = Math.max(1, Math.round(window.innerHeight * dpr));
         canvas.width = width;
@@ -2118,7 +2251,7 @@ class AutoShowManager {
     static setSpeed(key) {
         if (!AutoShowManager.speeds[key]) return;
         AutoShowManager.speedKey = key;
-        AutoShowManager.el.querySelectorAll('[data-speed]').forEach((button) => {
+        AutoShowManager.allBars().flatMap((bar) => [...bar.querySelectorAll('[data-speed]')]).forEach((button) => {
             button.setAttribute('aria-pressed', String(button.dataset.speed === key));
         });
     }
@@ -2129,10 +2262,13 @@ class AutoShowManager {
     }
 
     static updatePauseButton() {
-        const button = AutoShowManager.el.querySelector('[data-act="pause"]');
-        button.innerHTML = AutoShowManager.paused
-            ? `<i class="fas fa-play"></i><span>${L('再開', 'Resume')}</span>`
-            : `<i class="fas fa-pause"></i><span>${L('一時停止', 'Pause')}</span>`;
+        AutoShowManager.allBars().forEach((bar) => {
+            const button = bar.querySelector('[data-act="pause"]');
+            if (!button) return;
+            button.innerHTML = AutoShowManager.paused
+                ? `<i class="fas fa-play"></i><span>${L('再開', 'Resume')}</span>`
+                : `<i class="fas fa-pause"></i><span>${L('一時停止', 'Pause')}</span>`;
+        });
     }
 
     static showBar() {
@@ -2154,7 +2290,7 @@ class AutoShowManager {
 
     // 時間を dt 秒進めて1コマ描く
     static step(dt) {
-        const canvas = AutoShowManager.el.querySelector('canvas');
+        const canvas = AutoShowManager.canvas;
         const ctx = canvas.getContext('2d');
         const speed = AutoShowManager.speeds[AutoShowManager.speedKey];
         const advance = AutoShowManager.paused ? 0 : dt * speed;
@@ -2183,6 +2319,15 @@ class AutoShowManager {
                 AutoShowManager.scene = AutoShowManager.nextScene;
                 AutoShowManager.nextScene = null;
                 AutoShowManager.sceneClock = 0;
+            }
+        }
+
+        // 図の中で動かしているときは、右の数値と色も 1 秒に 10 回ほど書き換える
+        if (AutoShowManager.mode === 'inline') {
+            AutoShowManager.panelClock += dt;
+            if (AutoShowManager.panelClock >= 0.1) {
+                AutoShowManager.panelClock = 0;
+                AutoShowManager.updatePanel();
             }
         }
     }
@@ -2311,7 +2456,21 @@ class EventManager {
         DOM.controls.animation.stop.addEventListener('click', () => AnimationManager.stop());
         DOM.controls.animation.progress.addEventListener('input', (event) => AnimationManager.scrub(event.target.value));
         const autoShowButton = document.getElementById('auto-show-button');
-        if (autoShowButton) autoShowButton.addEventListener('click', () => AutoShowManager.open());
+        if (autoShowButton) {
+            autoShowButton.addEventListener('click', () => {
+                // 図の中で動いている間にもう一度押したら止める
+                if (AutoShowManager.running && AutoShowManager.mode === 'inline') AutoShowManager.close();
+                else AutoShowManager.open({ inline: true });
+            });
+        }
+        const fullButton = document.getElementById('auto-show-full-button');
+        if (fullButton) {
+            fullButton.addEventListener('click', () => {
+                // 図の中で動いていたら止め（始める前の模様に戻し）、その模様から全画面を始める
+                if (AutoShowManager.running) AutoShowManager.close();
+                AutoShowManager.open();
+            });
+        }
     }
 
     static setupControlEvents() {

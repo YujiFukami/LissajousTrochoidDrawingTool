@@ -1599,3 +1599,96 @@ input[type="color"] {
     line-height: 1;
     cursor: pointer;
 }
+
+/* ===== 共有のメニュー（X・Facebook・画像つきで共有・リンクのコピー） ===== */
+.tool-button.is-share {
+    border-color: #000;
+    background: #000;
+    color: #fff;
+}
+
+.tool-button.is-share:hover {
+    background: #333;
+}
+
+.share-icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.share-menu {
+    position: fixed;
+    z-index: 1500;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: min(320px, calc(100vw - 16px));
+    padding: 6px;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.share-menu[hidden] {
+    display: none;
+}
+
+.share-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+.share-menu-item:hover,
+.share-menu-item:focus-visible {
+    background: #eff8f3;
+    outline: none;
+}
+
+.share-menu-item i,
+.share-menu-item .x-logo {
+    flex: 0 0 18px;
+    width: 18px;
+    font-size: 17px;
+    text-align: center;
+}
+
+.share-menu-item .fa-facebook {
+    color: #1877f2;
+}
+
+.share-menu-note {
+    margin: 4px 6px 2px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.video-export-box .video-export-share {
+    margin-right: 6px;
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
+}
+
+.video-export-box .video-export-share:hover {
+    background: var(--green-dark);
+    color: #fff;
+}
+
+.video-export-box button[hidden] {
+    display: none;
+}

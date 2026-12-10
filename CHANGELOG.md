@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.2 - 2026-12-10
+
+- The address bar no longer changes while you draw (removed `history.replaceState` on every redraw). The pattern URL (`?R=…`) is built only when sharing; the language switch builds it too.
+- "Share" opens a menu: Post on X (intent with text + URL), Share on Facebook (sharer.php), Share with image (Web Share API with a 1080×1080 PNG, shown only when `navigator.canShare({files})` works — phones, Windows Chrome/Edge — for Instagram, TikTok, LINE…), Copy link. The PNG is rendered when the menu opens so the share keeps the user gesture.
+- After saving a video, the dialog shows "Share video" when the device can share MP4 files.
+- Default line width 0.05 → 0.017.
+
 ## 1.7.1 - 2026-12-08
 
 - Added English versions of the math explanation (`/en/Article`) and the 7-parameter viewer (`/en/Learning`), with hreflang on both languages, a "日本語｜English" switch, and sitemap entries. The English app and guide now link to them. Version history stays Japanese.

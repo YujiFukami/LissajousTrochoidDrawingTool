@@ -47,7 +47,7 @@
       "url": "https://mandala.softex-celware.com/",
       "description": "スピログラフのような曲線（トロコイド曲線）とリサージュ曲線を組み合わせて、曼荼羅や糸かけ曼荼羅のような幾何学模様を描ける無料の作図ツールです。",
       "image": "https://mandala.softex-celware.com/og.png",
-      "softwareVersion": "1.7.1",
+      "softwareVersion": "1.7.2",
       "browserRequirements": "Requires JavaScript",
       "applicationCategory": "DesignApplication",
       "operatingSystem": "Web",
@@ -77,7 +77,7 @@
     <main class="center-wrapper">
         <section class="title-canvas" aria-label="描画エリア">
             <div class="title-row">
-                <h1 class="title">曼荼羅エクストリーム <span class="title-version">ver1.7.1</span></h1>
+                <h1 class="title">曼荼羅エクストリーム <span class="title-version">ver1.7.2</span></h1>
                 <nav class="lang-switch" aria-label="言語 / Language">
                     <a href="./" hreflang="ja" aria-current="page" data-keep-query>日本語</a>
                     <span aria-hidden="true">|</span>
@@ -209,8 +209,8 @@
 
                 <div class="control-group control-lineWidth">
                     <label for="lineWidth" title="描画する線の太さ">線太さ</label>
-                    <input type="text" id="lineWidthDisplay" value="0.05" oninput="syncValue('lineWidth', this.value); updateAndDraw();" class="param-input">
-                    <input type="range" id="lineWidth" value="0.05" min="0.001" max="0.2" step="0.001" oninput="syncValue('lineWidthDisplay', this.value); updateAndDraw();" class="param-slider">
+                    <input type="text" id="lineWidthDisplay" value="0.017" oninput="syncValue('lineWidth', this.value); updateAndDraw();" class="param-input">
+                    <input type="range" id="lineWidth" value="0.017" min="0.001" max="0.2" step="0.001" oninput="syncValue('lineWidthDisplay', this.value); updateAndDraw();" class="param-slider">
                 </div>
 
                 <div class="tool-bar control-fill">
@@ -244,7 +244,7 @@
                     <a class="tool-button downloadlink" id="downloadLinkJPG" download="lissajous.jpg" title="JPEG形式でダウンロード"><i class="fas fa-file-image"></i><span>JPG</span></a>
                     <a class="tool-button downloadlink" id="downloadLinkPNG" download="lissajous.png" title="PNG形式でダウンロード"><i class="fas fa-image"></i><span>PNG</span></a>
                     <button class="tool-button" id="downloadVideo" type="button" title="アニメーション（開始→終了）を MP4 の動画で保存"><i class="fas fa-film"></i><span>動画</span></button>
-                    <button class="tool-button is-x" id="tweetButton" type="button" title="Xで作品をシェア"><svg class="x-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>シェア</span></button>
+                    <button class="tool-button is-share" id="tweetButton" type="button" title="X・Facebook などで共有" aria-haspopup="menu" aria-expanded="false"><svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>シェア</span></button>
                 </div>
 
                 <div class="link-bar">

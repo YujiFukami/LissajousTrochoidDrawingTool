@@ -4,7 +4,7 @@ const L = (ja, en) => (LANG === 'en' ? en : ja);
 
 const AppConfig = {
     appName: L('曼荼羅エクストリーム', 'Mandala Extreme'),
-    version: '1.7.1',
+    version: '1.7.2',
     shareUrl: L('https://mandala.softex-celware.com/', 'https://mandala.softex-celware.com/en/'),
     developerUrl: 'https://www.softex-celware.com/',
     authorHandle: '@aero_iki',
@@ -613,10 +613,7 @@ class UrlStateManager {
         return url.toString();
     }
 
-    static updateBrowserUrl() {
-        const url = UrlStateManager.buildUrl();
-        window.history.replaceState(null, '', url);
-    }
+    // アドレス欄は書き換えない（v1.7.2 から）。今の模様の URL は、共有するときにだけ作る
 
     static buildShareUrl() {
         return UrlStateManager.buildUrl(AppConfig.shareUrl);
@@ -1142,7 +1139,6 @@ class AnimationManager {
         AnimationManager.progress = 1;
         ParameterManager.setDrawingState(AnimationManager.endState);
         SVGRenderer.draw(ParameterManager.getCurrentParameters(), { preserveView: true });
-        UrlStateManager.updateBrowserUrl();
         AnimationManager.updateProgressControl();
         AnimationManager.updateStatus(L('完了', 'Done'));
     }
@@ -1157,7 +1153,6 @@ class AnimationManager {
         AnimationManager.stop(false);
         const progress = Math.max(0, Math.min(1, Number(value) / 100));
         AnimationManager.applyProgress(progress, `${L('位置', 'Position')} ${Math.round(progress * 100)}%`);
-        UrlStateManager.updateBrowserUrl();
     }
 
     static applyProgress(progress, statusText = '') {
@@ -1367,6 +1362,155 @@ class ZoomPanManager {
     }
 }
 
+// 共有のメニュー（X・Facebook・画像つきで共有・リンクのコピー）。
+// 今の模様の URL（?R=…）は、ここで共有するときにだけ作る。
+// Instagram・TikTok には Web から直接投稿する入口が無いので、スマホの共有メニュー（Web Share API）で画像や動画を渡す。
+class ShareManager {
+    static shareText() {
+        return L(
+            `${AppConfig.appName}で模様を描きました。\n#曼荼羅エクストリーム`,
+            `I made this pattern with ${AppConfig.appName}, a free online spirograph & mandala generator.\n#MandalaExtreme #spirograph`
+        );
+    }
+
+    // 画像のファイルを渡せる共有の仕組みがあるか（スマホ・Windows の Chrome/Edge など）
+    static canShareFiles(type = 'image/png', name = 'test.png') {
+        try {
+            const file = new File([new Uint8Array(1)], name, { type });
+            return !!(navigator.canShare && navigator.canShare({ files: [file] }));
+        } catch (error) {
+            return false;
+        }
+    }
+
+    static buildMenu() {
+        const menu = document.createElement('div');
+        menu.id = 'share-menu';
+        menu.className = 'share-menu';
+        menu.setAttribute('role', 'menu');
+        menu.hidden = true;
+        const xLogo = '<svg class="x-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+        const items = [
+            { act: 'x', html: `${xLogo}<span>${L('X にポスト', 'Post on X')}</span>` },
+            { act: 'facebook', html: `<i class="fab fa-facebook" aria-hidden="true"></i><span>${L('Facebook でシェア', 'Share on Facebook')}</span>` },
+            { act: 'native', html: `<i class="fas fa-image" aria-hidden="true"></i><span>${L('画像つきで共有（Instagram・TikTok・LINE など）', 'Share with image (Instagram, TikTok…)')}</span>`, needsFiles: true },
+            { act: 'copy', html: `<i class="fas fa-link" aria-hidden="true"></i><span>${L('リンクをコピー', 'Copy link')}</span>` }
+        ];
+        items.forEach((item) => {
+            if (item.needsFiles && !ShareManager.canShareFiles()) return;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'share-menu-item';
+            button.setAttribute('role', 'menuitem');
+            button.dataset.act = item.act;
+            button.innerHTML = item.html;
+            button.addEventListener('click', () => ShareManager.run(item.act, button));
+            menu.appendChild(button);
+        });
+        const note = document.createElement('p');
+        note.className = 'share-menu-note';
+        note.textContent = ShareManager.canShareFiles()
+            ? L('X・Facebook には、模様のリンクが付きます。画像も付けたいときは「画像つきで共有」か、PNG を保存して投稿してください。',
+                'X and Facebook get a link to this pattern. To post the picture too, use "Share with image" or save a PNG and attach it.')
+            : L('X・Facebook には、模様のリンクが付きます。Instagram・TikTok は、PNG か動画を保存してから、それぞれのアプリで投稿してください（スマホでは「画像つきで共有」が出ます）。',
+                'X and Facebook get a link to this pattern. For Instagram or TikTok, save a PNG or video and post it from the app (on a phone you also get "Share with image").');
+        menu.appendChild(note);
+        document.body.appendChild(menu);
+        document.addEventListener('pointerdown', (event) => {
+            if (menu.hidden) return;
+            if (menu.contains(event.target) || DOM.controls.tweet.contains(event.target)) return;
+            ShareManager.close();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !menu.hidden) ShareManager.close();
+        });
+        window.addEventListener('resize', () => ShareManager.close());
+        return menu;
+    }
+
+    static toggle() {
+        const menu = document.getElementById('share-menu') || ShareManager.buildMenu();
+        if (!menu.hidden) {
+            ShareManager.close();
+            return;
+        }
+        menu.hidden = false;
+        DOM.controls.tweet.setAttribute('aria-expanded', 'true');
+        // 画像は開いたときに先に作っておく（押してから作ると、スマホが「ボタンを押した操作」と見なさず共有を断ることがある）
+        ShareManager.preparedImage = ShareManager.canShareFiles() ? ShareManager.makeImageFile() : null;
+        // ボタンのすぐ下に出す（下が足りなければ上に）
+        const rect = DOM.controls.tweet.getBoundingClientRect();
+        const width = menu.offsetWidth;
+        const height = menu.offsetHeight;
+        const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+        const below = rect.bottom + 6;
+        const top = below + height <= window.innerHeight - 8 ? below : Math.max(8, rect.top - height - 6);
+        menu.style.left = `${left}px`;
+        menu.style.top = `${top}px`;
+        const first = menu.querySelector('.share-menu-item');
+        if (first) first.focus();
+    }
+
+    static async makeImageFile() {
+        const canvas = CanvasRenderer.renderToCanvas(1080, 1080);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        return new File([blob], `${FileExportManager.generateFilename()}.png`, { type: 'image/png' });
+    }
+
+    // 作った動画を、スマホの共有メニュー（TikTok・Instagram など）へ渡す
+    static async shareVideo(file) {
+        try {
+            await navigator.share({ files: [file], title: AppConfig.appName, text: `${ShareManager.shareText()}
+${UrlStateManager.buildShareUrl()}` });
+        } catch (error) {
+            if (error && error.name !== 'AbortError') console.error(error);
+        }
+    }
+
+    static close() {
+        const menu = document.getElementById('share-menu');
+        if (menu) menu.hidden = true;
+        DOM.controls.tweet.setAttribute('aria-expanded', 'false');
+    }
+
+    static async run(act, button) {
+        const url = UrlStateManager.buildShareUrl();
+        const text = ShareManager.shareText();
+        if (act === 'x') {
+            window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer');
+            ShareManager.close();
+        } else if (act === 'facebook') {
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer');
+            ShareManager.close();
+        } else if (act === 'copy') {
+            try {
+                await navigator.clipboard.writeText(url);
+                ShareManager.flash(button, L('コピーしました', 'Copied'));
+            } catch (error) {
+                window.prompt(L('このリンクをコピーしてください', 'Copy this link'), url);
+            }
+        } else if (act === 'native') {
+            try {
+                const file = await (ShareManager.preparedImage || ShareManager.makeImageFile());
+                ShareManager.close();
+                await navigator.share({ files: [file], title: AppConfig.appName, text: `${text}\n${url}` });
+            } catch (error) {
+                if (error && error.name === 'AbortError') return; // 共有の画面を閉じただけ
+                console.error(error);
+                window.alert(L('共有できませんでした。PNG を保存してから投稿してください。', 'Could not share. Please save a PNG and post it.'));
+            }
+        }
+    }
+
+    static flash(button, message) {
+        const label = button.querySelector('span');
+        if (!label) return;
+        const before = label.textContent;
+        label.textContent = message;
+        setTimeout(() => { label.textContent = before; }, 1500);
+    }
+}
+
 class FileExportManager {
     static generateFilename() {
         const params = ParameterManager.getCurrentParameters();
@@ -1474,7 +1618,7 @@ class VideoExportManager {
         return null;
     }
 
-    static showDialog(text, { cancellable = false, closable = false } = {}) {
+    static showDialog(text, { cancellable = false, closable = false, shareFile = null } = {}) {
         let dialog = document.getElementById('video-export-dialog');
         if (!dialog) {
             dialog = document.createElement('div');
@@ -1484,9 +1628,13 @@ class VideoExportManager {
             dialog.innerHTML = '<div class="video-export-box"><p class="video-export-text"></p>'
                 + '<div class="video-export-bar"><span></span></div>'
                 + '<button type="button" class="video-export-cancel">' + L('やめる', 'Cancel') + '</button>'
+                + '<button type="button" class="video-export-share">' + L('動画を共有（TikTok・Instagram など）', 'Share video (TikTok, Instagram…)') + '</button>'
                 + '<button type="button" class="video-export-close">' + L('閉じる', 'Close') + '</button></div>';
             dialog.querySelector('.video-export-cancel').addEventListener('click', () => {
                 VideoExportManager.cancelled = true;
+            });
+            dialog.querySelector('.video-export-share').addEventListener('click', () => {
+                if (VideoExportManager.lastFile) ShareManager.shareVideo(VideoExportManager.lastFile);
             });
             dialog.querySelector('.video-export-close').addEventListener('click', () => {
                 dialog.hidden = true;
@@ -1497,6 +1645,8 @@ class VideoExportManager {
         dialog.querySelector('.video-export-text').textContent = text;
         dialog.querySelector('.video-export-cancel').hidden = !cancellable;
         dialog.querySelector('.video-export-close').hidden = !closable;
+        VideoExportManager.lastFile = shareFile;
+        dialog.querySelector('.video-export-share').hidden = !shareFile;
         dialog.querySelector('.video-export-bar').hidden = !cancellable;
         return dialog;
     }
@@ -1591,8 +1741,10 @@ class VideoExportManager {
             setTimeout(() => URL.revokeObjectURL(url), 60_000);
 
             const seconds = ((frameCount - 1) / fps).toFixed(1);
+            const videoFile = new File([blob], filename, { type: 'video/mp4' });
+            const shareFile = ShareManager.canShareFiles('video/mp4', 'test.mp4') ? videoFile : null;
             const megabytes = (blob.size / 1024 / 1024).toFixed(1);
-            VideoExportManager.showDialog(L(`動画を保存しました（${size}×${size}・${seconds}秒・${megabytes}MB）。ダウンロードのフォルダを見てください。`, `Video saved (${size}×${size}, ${seconds} s, ${megabytes} MB). Check your downloads folder.`), { closable: true });
+            VideoExportManager.showDialog(L(`動画を保存しました（${size}×${size}・${seconds}秒・${megabytes}MB）。ダウンロードのフォルダを見てください。`, `Video saved (${size}×${size}, ${seconds} s, ${megabytes} MB). Check your downloads folder.`), { closable: true, shareFile });
         } catch (error) {
             if (error && error.message === 'cancelled') {
                 VideoExportManager.hideDialog();
@@ -1609,8 +1761,7 @@ class VideoExportManager {
             AnimationManager.progress = beforeProgress;
             AnimationManager.updateProgressControl();
             AnimationManager.updateStatus();
-            UrlStateManager.updateBrowserUrl();
-            VideoExportManager.running = false;
+                VideoExportManager.running = false;
         }
     }
 }
@@ -2058,7 +2209,6 @@ class DrawingController {
         DOM.canvas.style.display = 'none';
         DOM.svgContainer.style.display = 'block';
         SVGRenderer.draw(ParameterManager.getCurrentParameters());
-        UrlStateManager.updateBrowserUrl();
     }
 }
 
@@ -2166,11 +2316,7 @@ class EventManager {
 
     static setupControlEvents() {
         DOM.controls.printParameters.addEventListener('change', () => DrawingController.updateAndDraw());
-        DOM.controls.tweet.addEventListener('click', () => {
-            const text = encodeURIComponent(L(`${AppConfig.appName}でリサージュ x トロコイド曲線を描きました。\n#曼荼羅エクストリーム`, `I made this pattern with ${AppConfig.appName}, a free online spirograph & mandala generator.\n#MandalaExtreme #spirograph`));
-            const url = encodeURIComponent(UrlStateManager.buildShareUrl());
-            window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank', 'noopener,noreferrer');
-        });
+        DOM.controls.tweet.addEventListener('click', () => ShareManager.toggle());
     }
 
     static setupZoomPanEvents() {
@@ -2292,7 +2438,7 @@ class EventManager {
         document.querySelectorAll('.lang-switch a[data-keep-query]').forEach((link) => {
             link.addEventListener('click', () => {
                 const target = new URL(link.getAttribute('href'), window.location.href);
-                target.search = window.location.search;
+                target.search = new URL(UrlStateManager.buildUrl()).search;
                 link.href = target.toString();
             });
         });
